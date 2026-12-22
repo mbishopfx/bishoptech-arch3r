@@ -183,6 +183,14 @@ describe("setup", () => {
     delete (window as { rakazoSetup?: RakazoSetup }).rakazoSetup;
   });
 
+  it("defaults to an existing instance without offering upstream cloud or unbundled setup", async () => {
+    await boot(null);
+    expect(element<HTMLInputElement>("mode-existing").checked).toBe(true);
+    expect(document.querySelector<HTMLLabelElement>('label[for="mode-cloud"]')?.hidden).toBe(true);
+    expect(document.querySelector<HTMLLabelElement>('label[for="mode-new"]')?.hidden).toBe(true);
+    expect(element("panel-existing").hidden).toBe(false);
+  });
+
   it.each([
     ["server-url", { ok: true, url: "https://one.example" }, "ok"],
     ["server-headers", { ok: true, url: "https://one.example" }, "ok"],
@@ -208,7 +216,7 @@ describe("setup", () => {
     check.click();
     ui.resolveCheck({ ok: true, url: "https://two.example" });
     await flush();
-    expect(status.textContent).toBe("Rakazo answered at https://two.example.");
+    expect(status.textContent).toBe("ARCH3R answered at https://two.example.");
   });
 
   it("keeps remote setup selected while a local server is ready", async () => {
@@ -292,7 +300,7 @@ describe("setup", () => {
     currentCheck.resolve({ ok: true, url: "https://two.example" });
     await flush();
     expect(field.value).toBe("https://two.example");
-    expect(element("status").textContent).toBe("Rakazo answered at https://two.example.");
+    expect(element("status").textContent).toBe("ARCH3R answered at https://two.example.");
     expect(element("status").getAttribute("data-tone")).toBe("ok");
     expect(element<HTMLButtonElement>("check").disabled).toBe(false);
     expect(element<HTMLButtonElement>("continue").disabled).toBe(false);
@@ -404,7 +412,7 @@ describe("setup", () => {
     await flush();
 
     expect(element<HTMLInputElement>("server-url").value).toBe("https://one.example");
-    expect(element("status").textContent).toBe("Rakazo answered at https://one.example.");
+    expect(element("status").textContent).toBe("ARCH3R answered at https://one.example.");
     expect(element("status").getAttribute("data-tone")).toBe("ok");
     expect(element<HTMLButtonElement>("check").disabled).toBe(false);
   });
@@ -606,7 +614,7 @@ describe("setup", () => {
     const ui = await boot(null, { lang: "es", dir: "ltr", messages: ES_MESSAGES });
     expect(document.documentElement.lang).toBe("es");
     expect(document.documentElement.dir).toBe("ltr");
-    expect(document.querySelector("h1")?.textContent).toBe("Te damos la bienvenida a Rakazo");
+    expect(document.querySelector("h1")?.textContent).toBe("Te damos la bienvenida a ARCH3R");
     expect(document.querySelector('label[for="mode-new"] .choice-title')?.textContent).toBe(
       "Esta computadora",
     );
@@ -614,10 +622,10 @@ describe("setup", () => {
       "Tus datos se quedan en esta computadora.",
     );
     expect(document.querySelector('label[for="mode-cloud"] .choice-title')?.textContent).toBe(
-      "Rakazo Cloud",
+      "ARCH3R Cloud",
     );
     expect(element("quit").textContent).toBe("Salir");
-    expect(element("quit").title).toBe("Salir de Rakazo");
+    expect(element("quit").title).toBe("Salir de ARCH3R");
     expect(element("stack-details").getAttribute("aria-label")).toBe("Detalles técnicos");
     expect(element<HTMLTextAreaElement>("server-headers").placeholder).toBe("Nombre: valor");
     expect(element("continue").textContent).toBe("Continuar");
@@ -630,7 +638,7 @@ describe("setup", () => {
     expect(element("status").textContent).toBe("Comprobando…");
     ui.resolveCheck({ ok: true, url: "https://one.example" });
     await flush();
-    expect(element("status").textContent).toBe("Rakazo respondió en https://one.example.");
+    expect(element("status").textContent).toBe("ARCH3R respondió en https://one.example.");
 
     selectMode("new");
     submitForm();
@@ -716,7 +724,7 @@ describe("setup", () => {
     const ui = await boot(null, { lang: "pl", dir: "ltr", messages: PL_MESSAGES });
     expect(document.documentElement.lang).toBe("pl");
     expect(document.documentElement.dir).toBe("ltr");
-    expect(document.querySelector("h1")?.textContent).toBe("Witaj w Rakazo");
+    expect(document.querySelector("h1")?.textContent).toBe("Witaj w ARCH3R");
     expect(element("continue").textContent).toBe(PL_MESSAGES.Continue);
     expect(element("stack-details").getAttribute("aria-label")).toBe(
       PL_MESSAGES["Technical details"],
@@ -734,7 +742,7 @@ describe("setup", () => {
     ui.resolveCheck({ ok: true, url: "https://one.example" });
     await flush();
     expect(element("status").textContent).toBe(
-      "Rakazo odpowiedziało pod adresem https://one.example.",
+      "ARCH3R odpowiedziało pod adresem https://one.example.",
     );
 
     selectMode("new");

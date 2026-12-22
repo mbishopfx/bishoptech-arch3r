@@ -21,12 +21,17 @@
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
       const text = node.nodeValue.trim();
-      if (text !== "") node.nodeValue = node.nodeValue.replace(text, () => t(text));
+      if (text !== "") {
+        const translated = t(text.replaceAll("ARCH3R", "Rakazo")).replaceAll("Rakazo", "ARCH3R");
+        node.nodeValue = node.nodeValue.replace(text, () => translated);
+      }
     }
     for (const element of document.querySelectorAll("[title], [aria-label], [placeholder]")) {
       for (const name of ["title", "aria-label", "placeholder"]) {
         const value = element.getAttribute(name);
-        if (value !== null) element.setAttribute(name, t(value));
+        if (value !== null) {
+          element.setAttribute(name, t(value.replaceAll("ARCH3R", "Rakazo")).replaceAll("Rakazo", "ARCH3R"));
+        }
       }
     }
   }
@@ -50,7 +55,8 @@
   const checkButton = document.getElementById("check");
   const continueButton = document.getElementById("continue");
   const quitButton = document.getElementById("quit");
-  document.querySelector('label[for="mode-new"]').hidden = bridge?.thisComputer === false;
+  // A local packaging build has no ARCH3R server bundle yet.
+  document.querySelector('label[for="mode-new"]').hidden = true;
 
   const STACK_POLL_MS = 1000;
   /** How often setup looks for Docker again while it waits for the person to install or open it. */
@@ -421,7 +427,7 @@
       if (generation !== requestGeneration) return result;
       if (result.ok) {
         serverUrl.value = result.url;
-        setCheckStatus(t("Rakazo answered at {url}.", { url: result.url }), "ok");
+        setCheckStatus(t("Rakazo answered at {url}.", { url: result.url }).replace("Rakazo", "ARCH3R"), "ok");
       } else {
         setCheckStatus(result.error ?? t("Could not reach that address."), "error");
       }

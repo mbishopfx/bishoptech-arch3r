@@ -16,7 +16,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   // Self-signed iOS builds use their own bundle id and team. Config plugins derive extension ids
   // from ios.bundleIdentifier, and EAS appExtensions and the share extension's app group follow.
-  const ownBundleId = env("RAKAZO_IOS_BUNDLE_ID");
+  const ownBundleId = env("RAKAZO_IOS_BUNDLE_ID") ?? "dev.bishoptech.arch3r";
   if (ownBundleId && !BUNDLE_ID.test(ownBundleId)) {
     throw new Error("RAKAZO_IOS_BUNDLE_ID must be a reverse-DNS bundle identifier.");
   }
