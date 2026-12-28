@@ -1,11 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Rakazo משתמשת במצלמה כדי שתוכלו לצרף תמונות להודעה לבוט.",
-    "NSPhotoLibraryUsageDescription": "Rakazo משתמשת בספריית התמונות שלכם כדי שתוכלו לצרף תמונות להודעה לבוט.",
-    "NSPhotoLibraryAddUsageDescription": "Rakazo שומרת בספריית התמונות שלכם תמונות וסרטונים שהורדתם מהתוצרים.",
-    "NSLocalNetworkUsageDescription": "Rakazo מתחברת לשרת Rakazo באירוח עצמי ברשת המקומית שלכם.",
-    "NSMicrophoneUsageDescription": "Rakazo משתמשת במיקרופון לשיחות קוליות עם הבוטים שלכם.",
-    "NSSpeechRecognitionUsageDescription": "Rakazo הופכת את הדיבור שלכם להודעות במהלך שיחות קוליות.",
-    "NSFaceIDUsageDescription": "אפשרו ל-Rakazo להשתמש ב-Face ID."
+    "NSCameraUsageDescription": "ARCH3R משתמשת במצלמה כדי שתוכלו לצרף תמונות להודעה לבוט.",
+    "NSPhotoLibraryUsageDescription": "ARCH3R משתמשת בספריית התמונות שלכם כדי שתוכלו לצרף תמונות להודעה לבוט.",
+    "NSPhotoLibraryAddUsageDescription": "ARCH3R שומרת בספריית התמונות שלכם תמונות וסרטונים שהורדתם מהתוצרים.",
+    "NSLocalNetworkUsageDescription": "ARCH3R מתחברת לשרת ARCH3R באירוח עצמי ברשת המקומית שלכם.",
+    "NSMicrophoneUsageDescription": "ARCH3R משתמשת במיקרופון לשיחות קוליות עם הבוטים שלכם.",
+    "NSSpeechRecognitionUsageDescription": "ARCH3R הופכת את הדיבור שלכם להודעות במהלך שיחות קוליות.",
+    "NSFaceIDUsageDescription": "אפשרו ל-ARCH3R להשתמש ב-Face ID."
   }
 }

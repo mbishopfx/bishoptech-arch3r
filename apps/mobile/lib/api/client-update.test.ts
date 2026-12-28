@@ -38,7 +38,7 @@ vi.mock("expo-updates", () => updates);
 vi.mock("react-native", () => rn);
 vi.mock("./api", () => ({ configureClientBuild: vi.fn() }));
 
-import { ANDROID_APK_URL, ANDROID_APP_STORE_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
+import { IOS_APP_STORE_URL } from "@rakazo/contracts";
 import {
   applyAvailableUpdate,
   applyRequiredUpdate,
@@ -111,49 +111,14 @@ describe("update required", () => {
     expect(rn.Linking.openURL).not.toHaveBeenCalled();
   });
 
-  it("opens Google Play for an install from Google Play", async () => {
+  it("does not send Android to the upstream store", async () => {
     rn.Platform.OS = "android";
     getInstallSource.mockResolvedValueOnce("play");
     noteClientUpdateRequired();
     pressUpdate();
     await flush();
-    expect(rn.Linking.openURL).toHaveBeenCalledExactlyOnceWith(ANDROID_APP_STORE_URL);
-  });
-
-  it("opens the GitHub APK for a known sideload", async () => {
-    rn.Platform.OS = "android";
-    getInstallSource.mockResolvedValueOnce("apk");
-    noteClientUpdateRequired();
-    pressUpdate();
-    await flush();
-    expect(rn.Linking.openURL).toHaveBeenCalledExactlyOnceWith(ANDROID_APK_URL);
-  });
-
-  it("offers both destinations when an older Android build lacks the native module", async () => {
-    rn.Platform.OS = "android";
-    requireOptionalNativeModule.mockReturnValueOnce(null);
-    noteClientUpdateRequired();
-    pressUpdate();
-    await flush();
     expect(rn.Linking.openURL).not.toHaveBeenCalled();
-    const buttons = alertButtons();
-    expect(buttons.map(({ text }) => text)).toEqual(["Google Play", "GitHub APK"]);
-    buttons[1]?.onPress();
-    await flush();
-    expect(rn.Linking.openURL).toHaveBeenCalledExactlyOnceWith(ANDROID_APK_URL);
-  });
-
-  it("offers Google Play when Android cannot read the install source", async () => {
-    rn.Platform.OS = "android";
-    getInstallSource.mockRejectedValueOnce(new Error("Install source unavailable"));
-    noteClientUpdateRequired();
-    pressUpdate();
-    await flush();
-    expect(rn.Alert.alert).toHaveBeenCalledTimes(2);
-    expect(rn.Linking.openURL).not.toHaveBeenCalled();
-    pressUpdate();
-    await flush();
-    expect(rn.Linking.openURL).toHaveBeenCalledExactlyOnceWith(ANDROID_APP_STORE_URL);
+    expect(rn.Alert.alert.mock.calls.map(([title]) => title)).not.toContain("Google Play");
   });
 
   it("opens the store when no over-the-air update can fix it, and asks again next time", async () => {

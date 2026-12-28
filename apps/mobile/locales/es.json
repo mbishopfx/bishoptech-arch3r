@@ -1,11 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Rakazo usa la cámara para que puedas adjuntar fotos a un mensaje para un bot.",
-    "NSPhotoLibraryUsageDescription": "Rakazo usa tu fototeca para que puedas adjuntar imágenes a un mensaje para un bot.",
-    "NSPhotoLibraryAddUsageDescription": "Rakazo guarda en tu fototeca las fotos y los vídeos que descargas de Artefactos.",
-    "NSLocalNetworkUsageDescription": "Rakazo se conecta a un servidor de Rakazo autoalojado en tu red local.",
-    "NSMicrophoneUsageDescription": "Rakazo usa el micrófono para las llamadas de voz con tus bots.",
-    "NSSpeechRecognitionUsageDescription": "Rakazo convierte lo que dices en mensajes durante las llamadas de voz.",
-    "NSFaceIDUsageDescription": "Permite que Rakazo acceda a tus datos biométricos de Face ID."
+    "NSCameraUsageDescription": "ARCH3R usa la cámara para que puedas adjuntar fotos a un mensaje para un bot.",
+    "NSPhotoLibraryUsageDescription": "ARCH3R usa tu fototeca para que puedas adjuntar imágenes a un mensaje para un bot.",
+    "NSPhotoLibraryAddUsageDescription": "ARCH3R guarda en tu fototeca las fotos y los vídeos que descargas de Artefactos.",
+    "NSLocalNetworkUsageDescription": "ARCH3R se conecta a un servidor de ARCH3R autoalojado en tu red local.",
+    "NSMicrophoneUsageDescription": "ARCH3R usa el micrófono para las llamadas de voz con tus bots.",
+    "NSSpeechRecognitionUsageDescription": "ARCH3R convierte lo que dices en mensajes durante las llamadas de voz.",
+    "NSFaceIDUsageDescription": "Permite que ARCH3R acceda a tus datos biométricos de Face ID."
   }
 }

@@ -84,7 +84,7 @@ function StarterCreditRecoveryButton() {
   const clicked = useStarterCreditRecovery(analyticsClient().surface, reportStarterCreditRecovery);
   return (
     <NativeActionButton
-      label={t`Try with Rakazo credits`}
+      label={t`Try with ARCH3R credits`}
       prominence="plain"
       onPress={() => {
         clicked();
@@ -642,7 +642,7 @@ export default function ModelConnection() {
   ) : null;
 
   const signInHost = oauth?.mode === "auth-url" ? new URL(oauth.verificationUri).hostname : "";
-  const deviceCodeInstructions = t`In your browser, sign in and paste this code when asked. Then return to Rakazo.`;
+  const deviceCodeInstructions = t`In your browser, sign in and paste this code when asked. Then return to ARCH3R.`;
   const catalogConnectionControls =
     !isOpenAiCompatible && selected ? (
       <>
@@ -887,7 +887,7 @@ export default function ModelConnection() {
         ) : null}
         {selected.auth === "oauth" && !subscriptionSignIn ? (
           <Text style={styles.secondary}>
-            {t`This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider.`}
+            {t`This subscription sign-in is not available in ARCH3R yet. Use a deployment credential or choose another provider.`}
           </Text>
         ) : null}
       </>

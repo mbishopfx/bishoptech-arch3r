@@ -3,12 +3,10 @@ import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { BillingStatus, ByokInterval, ModelCreditAmount } from "@rakazo/contracts";
 import {
-  AI_PRIVACY_URL,
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   ModelCreditAmountSchema,
   offeredCreditAmounts,
   paymentOverdue,
-  SELF_HOST_URL,
 } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
@@ -62,7 +60,7 @@ import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
 type SymbolName = ComponentProps<typeof NativeSymbol>["android"];
 
-const TERMS_URL = "https://rakazo.com/terms/";
+const TERMS_URL = "https://www.arch3rai.com";
 
 // Bots carry the app's only colour, so the paywall's colour is a small crew of them.
 const CREW = [
@@ -361,13 +359,13 @@ export default function Paywall() {
           ) : null}
           {canTryCredits && webCheckout ? (
             <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
-              {t`You can try Rakazo with your credits. When they run out, connect your own AI or buy more credits.`}
+              {t`You can try ARCH3R with your credits. When they run out, connect your own AI or buy more credits.`}
             </Text>
           ) : null}
         </View>
         <View style={styles.footer}>
           <NativeActionButton
-            label={started === "byok" ? t`Connect your AI` : t`Start using Rakazo`}
+            label={started === "byok" ? t`Connect your AI` : t`Start using ARCH3R`}
             onPress={() => {
               router.back();
               if (started === "byok") router.push("/models");
@@ -375,7 +373,7 @@ export default function Paywall() {
           />
           {canTryCredits ? (
             <NativeActionButton
-              label={t`Try with Rakazo credits`}
+              label={t`Try with ARCH3R credits`}
               prominence="plain"
               onPress={() => router.back()}
             />
@@ -509,13 +507,12 @@ export default function Paywall() {
           {status.freePeriodEnded ? (
             <>
               <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
-                {t`Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host.`}
+                {t`A subscription is required to keep using ARCH3R.`}
               </Text>
-              <LegalLink label={t`Self-hosting guide`} url={SELF_HOST_URL} />
             </>
           ) : !dismissible && monthlyPrice ? (
             <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
-              {t`A subscription is required to use Rakazo.`}
+              {t`A subscription is required for this service.`}
             </Text>
           ) : null}
         </View>
@@ -684,7 +681,7 @@ export default function Paywall() {
           )}
           <View style={styles.legal}>
             <LegalLink label={t`Terms`} url={TERMS_URL} />
-            <LegalLink label={t`Privacy`} url={AI_PRIVACY_URL} />
+            <LegalLink label={t`Privacy`} url="https://www.arch3rai.com" />
           </View>
         </View>
       </View>

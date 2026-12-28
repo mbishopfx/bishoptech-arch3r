@@ -1,11 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Rakazo menggunakan kamera agar Anda dapat melampirkan foto ke pesan untuk bot.",
-    "NSPhotoLibraryUsageDescription": "Rakazo menggunakan perpustakaan foto Anda agar Anda dapat melampirkan gambar ke pesan untuk bot.",
-    "NSPhotoLibraryAddUsageDescription": "Rakazo menyimpan foto dan video yang Anda unduh dari Artefak ke perpustakaan foto Anda.",
-    "NSLocalNetworkUsageDescription": "Rakazo terhubung ke server Rakazo yang di-host sendiri di jaringan lokal Anda.",
-    "NSMicrophoneUsageDescription": "Rakazo menggunakan mikrofon untuk panggilan suara dengan bot Anda.",
-    "NSSpeechRecognitionUsageDescription": "Rakazo mengubah ucapan Anda menjadi pesan selama panggilan suara.",
-    "NSFaceIDUsageDescription": "Izinkan Rakazo mengakses data biometrik Face ID Anda."
+    "NSCameraUsageDescription": "ARCH3R menggunakan kamera agar Anda dapat melampirkan foto ke pesan untuk bot.",
+    "NSPhotoLibraryUsageDescription": "ARCH3R menggunakan perpustakaan foto Anda agar Anda dapat melampirkan gambar ke pesan untuk bot.",
+    "NSPhotoLibraryAddUsageDescription": "ARCH3R menyimpan foto dan video yang Anda unduh dari Artefak ke perpustakaan foto Anda.",
+    "NSLocalNetworkUsageDescription": "ARCH3R terhubung ke server ARCH3R yang di-host sendiri di jaringan lokal Anda.",
+    "NSMicrophoneUsageDescription": "ARCH3R menggunakan mikrofon untuk panggilan suara dengan bot Anda.",
+    "NSSpeechRecognitionUsageDescription": "ARCH3R mengubah ucapan Anda menjadi pesan selama panggilan suara.",
+    "NSFaceIDUsageDescription": "Izinkan ARCH3R mengakses data biometrik Face ID Anda."
   }
 }

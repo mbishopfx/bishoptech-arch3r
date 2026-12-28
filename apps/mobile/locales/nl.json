@@ -1,11 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Rakazo gebruikt de camera zodat je foto's kunt toevoegen aan een bericht aan een bot.",
-    "NSPhotoLibraryUsageDescription": "Rakazo gebruikt je fotobibliotheek zodat je afbeeldingen kunt toevoegen aan een bericht aan een bot.",
-    "NSPhotoLibraryAddUsageDescription": "Rakazo bewaart foto's en video's die je uit Artefacten downloadt in je fotobibliotheek.",
-    "NSLocalNetworkUsageDescription": "Rakazo maakt verbinding met een zelfgehoste Rakazo-server op je lokale netwerk.",
-    "NSMicrophoneUsageDescription": "Rakazo gebruikt de microfoon voor spraakgesprekken met je bots.",
-    "NSSpeechRecognitionUsageDescription": "Rakazo zet je spraak om in berichten tijdens spraakgesprekken.",
-    "NSFaceIDUsageDescription": "Sta Rakazo toe Face ID te gebruiken."
+    "NSCameraUsageDescription": "ARCH3R gebruikt de camera zodat je foto's kunt toevoegen aan een bericht aan een bot.",
+    "NSPhotoLibraryUsageDescription": "ARCH3R gebruikt je fotobibliotheek zodat je afbeeldingen kunt toevoegen aan een bericht aan een bot.",
+    "NSPhotoLibraryAddUsageDescription": "ARCH3R bewaart foto's en video's die je uit Artefacten downloadt in je fotobibliotheek.",
+    "NSLocalNetworkUsageDescription": "ARCH3R maakt verbinding met een zelfgehoste ARCH3R-server op je lokale netwerk.",
+    "NSMicrophoneUsageDescription": "ARCH3R gebruikt de microfoon voor spraakgesprekken met je bots.",
+    "NSSpeechRecognitionUsageDescription": "ARCH3R zet je spraak om in berichten tijdens spraakgesprekken.",
+    "NSFaceIDUsageDescription": "Sta ARCH3R toe Face ID te gebruiken."
   }
 }

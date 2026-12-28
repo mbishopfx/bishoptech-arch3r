@@ -875,15 +875,16 @@ it("offers a store update beside the version only when one is available", async 
   expect(storeUpdate.open).toHaveBeenCalled();
 });
 
-it("offers rating the app only on store builds", async () => {
+it("does not offer a store rating", async () => {
   const view = await renderAccount();
   expect(view.button("Rate Rakazo")).toBeUndefined();
+  expect(view.button("Rate ARCH3R")).toBeUndefined();
   act(() => root?.unmount());
 
   storeReview.url = "https://apps.apple.com/app/rakazo/id6801531099?action=write-review";
   const rateable = await renderAccount();
-  await rateable.press("Rate Rakazo");
-  expect(storeReview.open).toHaveBeenCalled();
+  expect(rateable.button("Rate Rakazo")).toBeUndefined();
+  expect(rateable.button("Rate ARCH3R")).toBeUndefined();
 });
 
 it("shows a device haptics switch that follows and saves the local preference", async () => {
@@ -1155,7 +1156,6 @@ it.each([false, true])(
         ...links,
         "Usage",
         "Labs",
-        "Changelog",
         "Send feedback",
       ]);
       const artifacts = view.button("Artifacts")!;

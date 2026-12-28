@@ -123,12 +123,13 @@ describe("probeApiBase", () => {
     );
   });
 
-  it("rejects a host that is up but is not Rakazo", async () => {
+  it("identifies an incompatible server with the product name", async () => {
     const fetchImpl = vi.fn(
       async () => new Response("ok", { status: 200 }),
     ) as unknown as typeof fetch;
     await expect(probeApiBase("https://example.com", fetchImpl)).resolves.toMatchObject({
       ok: false,
+      error: "That URL did not look like an ARCH3R server",
     });
   });
 
