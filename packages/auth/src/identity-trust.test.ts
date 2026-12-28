@@ -1263,7 +1263,7 @@ describe("passkeys", () => {
     const started = await f.auth.handler(
       new Request("https://auth.example.test/api/auth/mobile-passkey/start", {
         method: "POST",
-        headers: { origin: "rakazo://" },
+        headers: { origin: "arch3r://" },
       }),
     );
     expect(started.status).toBe(200);
@@ -1292,7 +1292,7 @@ describe("passkeys", () => {
       f.auth.handler(
         new Request("https://auth.example.test/api/auth/mobile-passkey/exchange", {
           method: "POST",
-          headers: { origin: "rakazo://", "content-type": "application/json" },
+          headers: { origin: "arch3r://", "content-type": "application/json" },
           body: JSON.stringify(body),
         }),
       );

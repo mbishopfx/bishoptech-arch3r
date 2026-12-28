@@ -832,7 +832,7 @@ describe("RAKAZO_EXTRA_AUTH_ORIGINS", () => {
   it("drops invalid entries", () => {
     expect(
       parseExtraAuthOrigins(
-        "http://example.com,ftp://host,rakazo://,not a url,https://host/path,https://u:p@host,*",
+        "http://example.com,ftp://host,arch3r://,not a url,https://host/path,https://u:p@host,*",
       ),
     ).toEqual([]);
   });

@@ -279,7 +279,7 @@ describe("desktop preload bridge", () => {
     expect(invoke).toHaveBeenCalledWith("desktop.pageApps.open", "app-1");
   });
 
-  it("offers browser single sign-on only to a window main started where rakazo:// returns reach it", async () => {
+  it("offers browser single sign-on only to a window main started where arch3r:// returns reach it", async () => {
     const plain = runPreload("preload.cjs");
     expect((plain.exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop])[1].sso).toBe(
       undefined,

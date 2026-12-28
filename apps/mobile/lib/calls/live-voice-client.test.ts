@@ -118,7 +118,7 @@ describe("mobile live voice client", () => {
 
     await vi.waitFor(() => expect(capturedHeaders).toBeDefined());
     expect(capturedHeaders).toMatchObject({
-      origin: "rakazo://",
+      origin: "arch3r://",
       authorization: "Bearer tok-123",
       "x-rakazo-space-id": "space-1",
     });

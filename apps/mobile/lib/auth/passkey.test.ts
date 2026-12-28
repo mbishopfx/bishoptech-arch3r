@@ -155,7 +155,7 @@ describe("passkey sign-in", () => {
     expect(options?.path).toBe("/api/auth/passkey/generate-authenticate-options");
     expect(get).toHaveBeenCalledWith({ challenge: "challenge", rpId: "rakazo.example.test" });
     expect(verify?.path).toBe("/api/auth/passkey/verify-authentication");
-    expect(verify?.headers).toMatchObject({ origin: "rakazo://", cookie: CHALLENGE });
+    expect(verify?.headers).toMatchObject({ origin: "arch3r://", cookie: CHALLENGE });
     expect(verify?.headers).not.toHaveProperty("authorization");
     // iOS would otherwise merge the jar's copy of the cookie with ours (CHALLENGE_NOT_FOUND).
     expect([options?.credentials, verify?.credentials]).toEqual(["omit", "omit"]);
@@ -266,7 +266,7 @@ describe("passkey registration", () => {
     expect(verify?.headers).toMatchObject({
       authorization: "Bearer current-session",
       cookie: CHALLENGE,
-      origin: "rakazo://",
+      origin: "arch3r://",
     });
     expect([options?.credentials, verify?.credentials]).toEqual(["omit", "omit"]);
     expect(verify?.body).toEqual({ response: credential });
@@ -490,26 +490,26 @@ describe("browser passkey sign-in on custom servers", () => {
       });
     vi.mocked(WebBrowser.openAuthSessionAsync).mockResolvedValueOnce({
       type: "success",
-      url: "rakazo://sign-in?code=one-time-code",
+      url: "arch3r://sign-in?code=one-time-code",
     });
 
     await expect(signInWithPasskey(customCapabilities)).resolves.toBe(true);
 
     expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalledWith(
       "https://self-hosted.example.test/api/auth/mobile-passkey?challenge=abc",
-      "rakazo://sign-in",
+      "arch3r://sign-in",
       { preferEphemeralSession: true },
     );
     expect(requests()).toEqual([
       {
         path: "/api/auth/mobile-passkey/start",
-        headers: { origin: "rakazo://" },
+        headers: { origin: "arch3r://" },
         credentials: "omit",
         body: undefined,
       },
       {
         path: "/api/auth/mobile-passkey/exchange",
-        headers: { "content-type": "application/json", origin: "rakazo://" },
+        headers: { "content-type": "application/json", origin: "arch3r://" },
         credentials: "omit",
         body: { code: "one-time-code", verifier: "secret-verifier" },
       },

@@ -343,8 +343,8 @@ export interface RakazoDesktop {
     /** Empties that jar, cache included, so the next sign-in looks like a first visit. */
     clear: (serverId: string) => Promise<void>;
     /**
-     * Opens the MCP sign-in in the user's default browser, returning via `rakazo://mcp-oauth`
-     * or a temporary loopback listener. Absent where `rakazo://` links do not return to this
+     * Opens the MCP sign-in in the user's default browser, returning via `arch3r://mcp-oauth`
+     * or a temporary loopback listener. Absent where `arch3r://` links do not return to this
      * app or on older desktop releases, which sign in through an in-app popup.
      */
     open?: (serverId: string, authorizationUrl: string, sessionId: string) => Promise<void>;
@@ -387,7 +387,7 @@ export interface RakazoDesktop {
   /**
    * Single sign-on through the user's browser, where an identity provider's passkey prompt can
    * complete: the in-app popup cannot serve a passkey for a domain other than Rakazo's own.
-   * Absent when the app is not the default handler for rakazo:// links.
+   * Absent when the app is not the default handler for arch3r:// links.
    */
   sso?: {
     /**

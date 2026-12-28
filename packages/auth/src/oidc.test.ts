@@ -444,7 +444,7 @@ describe("OIDC callbacks", () => {
       const callback = await start(
         undefined,
         false,
-        "rakazo://sign-in",
+        "arch3r://sign-in",
         false,
         {
           serverContext: { signupAttribution: { surface: "desktop" } },
@@ -791,7 +791,7 @@ describe("OIDC callbacks", () => {
       name: "Local",
     });
     rows("user")[0]!.emailVerified = true;
-    const callback = await start(undefined, true, "rakazo://account");
+    const callback = await start(undefined, true, "arch3r://account");
     const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
     cookies = "";
     await request(
@@ -842,7 +842,7 @@ describe("OIDC callbacks", () => {
         return createVerificationValue.call(context.internalAdapter, input);
       },
     );
-    const callback = await start(undefined, false, "rakazo://sign-in");
+    const callback = await start(undefined, false, "arch3r://sign-in");
     const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
     const callbackMarkers = rows("verification").filter((row) =>
       String(row.identifier).startsWith("oidc-callback-"),
@@ -1536,7 +1536,7 @@ describe("SSO-only account deletion", () => {
       "/sign-in/social",
       {
         provider: "oidc",
-        callbackURL: "rakazo://sign-in",
+        callbackURL: "arch3r://sign-in",
         additionalData: { reauthenticate: true },
       },
       token,

@@ -54,13 +54,19 @@ If no computer is available in this chat to run \`curl\` or the CLI, let the use
 Return 3-5 suitable available names with the exact domain, why it fits, registration price, renewal price, and quoted term (treat missing/null prices as unknown, never zero).`,
 };
 
-const BUNDLED_SKILL_PREFIX = "rakazo://skills/";
+const BUNDLED_SKILL_PREFIX = "arch3r://skills/";
 
 /** Optional skill packs bundled with Rakazo and installed on demand from Skills -> Browse. */
 const BUNDLED_CURATED_SKILLS: readonly BundledCuratedSkill[] = CURATED_SKILL_PACKS.flatMap(
   (entry) => {
-    if (!entry.installedSource.startsWith(BUNDLED_SKILL_PREFIX)) return [];
-    const slug = entry.installedSource.slice(BUNDLED_SKILL_PREFIX.length);
+    if (
+      !entry.installedSource.startsWith(BUNDLED_SKILL_PREFIX) &&
+      !entry.installedSource.startsWith("rakazo://skills/")
+    )
+      return [];
+    const slug = entry.installedSource
+      .replace(BUNDLED_SKILL_PREFIX, "")
+      .replace("rakazo://skills/", "");
     const body = SKILL_BODIES[slug];
     if (!body) throw new Error(`Missing bundled skill body for "${slug}"`);
     return [
@@ -75,9 +81,9 @@ const BUNDLED_CURATED_SKILLS: readonly BundledCuratedSkill[] = CURATED_SKILL_PAC
   },
 );
 
-const BUNDLED_SKILL_SOURCE = /^rakazo:\/\/skills\/([a-z0-9-]+)(?:@([a-f0-9]{40}))?$/;
+const BUNDLED_SKILL_SOURCE = /^(?:arch3r|rakazo):\/\/skills\/([a-z0-9-]+)(?:@([a-f0-9]{40}))?$/;
 
-/** Resolves a `rakazo://skills/<slug>[@<sha>]` pack without contacting GitHub. */
+/** Resolves a `arch3r://skills/<slug>[@<sha>]` pack without contacting GitHub. */
 export function resolveBundledSkillPack(rawSource: string): {
   files: Array<{ path: string; content: string }>;
   resolvedSha: string;

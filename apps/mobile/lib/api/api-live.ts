@@ -242,7 +242,7 @@ async function subscribeRpcEvents<Event = ThreadEvent>(
       headers: {
         "content-type": "application/json",
         accept: "text/event-stream",
-        origin: "rakazo://",
+        origin: "arch3r://",
         ...context.headers,
       },
       body: JSON.stringify({ json: input }),
