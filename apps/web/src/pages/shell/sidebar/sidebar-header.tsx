@@ -33,6 +33,8 @@ export function SidebarHeader({
   setNewSpaceOpen,
   openAgentImport,
   setCreateBotOpen,
+  setGoalBotOpen,
+  setTeamBotOpen,
 }: {
   mini?: boolean;
   createMenuOpen: boolean;
@@ -50,6 +52,8 @@ export function SidebarHeader({
   setNewSpaceOpen: (open: boolean) => void;
   openAgentImport: () => void;
   setCreateBotOpen: (open: boolean) => void;
+  setGoalBotOpen?: (open: boolean) => void;
+  setTeamBotOpen?: (open: boolean) => void;
 }) {
   const { t } = useLingui();
   const chromeKind = windowChromeKind(desktopBridge());
@@ -165,6 +169,24 @@ export function SidebarHeader({
                   setMobileSidebarOpen(false);
                   setCreateBotOpen(true);
                 }}
+                onCreateFromGoal={
+                  setGoalBotOpen
+                    ? () => {
+                        setCreateMenuOpen(false);
+                        setMobileSidebarOpen(false);
+                        setGoalBotOpen(true);
+                      }
+                    : undefined
+                }
+                onCreateTeam={
+                  setTeamBotOpen
+                    ? () => {
+                        setCreateMenuOpen(false);
+                        setMobileSidebarOpen(false);
+                        setTeamBotOpen(true);
+                      }
+                    : undefined
+                }
                 onImportAgent={() => {
                   setCreateMenuOpen(false);
                   setMobileSidebarOpen(false);

@@ -214,6 +214,20 @@ export const ShellSidePanel = memo(function ShellSidePanel({
                   }}
                   onClose={() => setPanel(null)}
                   onOpenBot={openBot}
+                  onTeamAction={async (botId, action) => {
+                    const result = await rpc.bots.teamAction({
+                      groupId: activeGroup.id,
+                      botId,
+                      action,
+                    });
+                    if (result.archivedGroup) {
+                      const remainingGroups = groups.filter((item) => item.id !== activeGroup.id);
+                      setGroups(remainingGroups);
+                      setPanel(null);
+                      navigate(firstThreadRoute(bots, remainingGroups), { replace: true });
+                    }
+                    await refreshBots().catch(() => undefined);
+                  }}
                   covered={computerOpen}
                 />
               ) : null}

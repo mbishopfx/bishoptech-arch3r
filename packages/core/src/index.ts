@@ -49,6 +49,8 @@ export * from "./bots/bot-model.js";
 export * from "./bots/bot-sections.js";
 export * from "./bots/bot-sender-name.js";
 export * from "./bots/bot-templates.js";
+export * from "./bots/goal-bot.js";
+export * from "./bots/team-roles.js";
 export * from "./bots/display-name.js";
 export * from "./bots/home-bots.js";
 export * from "./bots/identity-display.js";

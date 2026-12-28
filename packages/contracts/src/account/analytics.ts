@@ -124,7 +124,14 @@ export const AnalyticsOnboardingChecklistInput = z
     surface: AnalyticsSurface,
   })
   .strict();
-const AnalyticsBotCreateOrigin = z.enum(["custom", "template", "duplicate", "import"]);
+const AnalyticsBotCreateOrigin = z.enum([
+  "custom",
+  "template",
+  "duplicate",
+  "import",
+  "goal",
+  "team",
+]);
 /** Where a routine was made: the routines page, a bot, or the first bot in its first days. */
 const AnalyticsRoutineOrigin = z.enum(["page", "bot", "first_bot"]);
 const AnalyticsRoutineTriggerKind = z.enum([

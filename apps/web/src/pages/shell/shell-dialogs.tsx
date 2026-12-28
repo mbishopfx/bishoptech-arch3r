@@ -18,6 +18,12 @@ import type { CommandPaletteAction } from "./command-palette";
 const CreateBotDialog = lazyComponent(() =>
   import("./bots/create-bot-dialog").then((module) => module.CreateBotDialog),
 );
+const GoalBotDialog = lazyComponent(() =>
+  import("./bots/goal-bot-dialog").then((module) => module.GoalBotDialog),
+);
+const TeamBotDialog = lazyComponent(() =>
+  import("./bots/team-bot-dialog").then((module) => module.TeamBotDialog),
+);
 const CommandPalette = lazyComponent(() =>
   import("./command-palette").then((module) => module.CommandPalette),
 );
@@ -59,6 +65,8 @@ export function useShellDialogs() {
   const [deleteSectionTarget, setDeleteSectionTarget] = useState<SectionTarget | null>(null);
   const [newSpaceOpen, setNewSpaceOpen] = useState<boolean | { spaceId: string }>(false);
   const [createBotOpen, setCreateBotOpen] = useState(false);
+  const [goalBotOpen, setGoalBotOpen] = useState(false);
+  const [teamBotOpen, setTeamBotOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   return {
     deleteTarget,
@@ -77,6 +85,10 @@ export function useShellDialogs() {
     setNewSpaceOpen,
     createBotOpen,
     setCreateBotOpen,
+    goalBotOpen,
+    setGoalBotOpen,
+    teamBotOpen,
+    setTeamBotOpen,
     commandPaletteOpen,
     setCommandPaletteOpen,
   };
@@ -142,6 +154,10 @@ export function ShellDialogs({
     setNewSpaceOpen,
     createBotOpen,
     setCreateBotOpen,
+    goalBotOpen,
+    setGoalBotOpen,
+    teamBotOpen,
+    setTeamBotOpen,
     commandPaletteOpen,
     setCommandPaletteOpen,
   } = dialogs;
@@ -299,6 +315,36 @@ export function ShellDialogs({
               currentSpaceId={shellSpaceId ?? me?.spaceId ?? null}
               onCancel={() => setCreateBotOpen(false)}
               onCreate={createBot}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+
+      {goalBotOpen ? (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <GoalBotDialog
+              onCancel={() => setGoalBotOpen(false)}
+              onCreated={(bot) => {
+                setGoalBotOpen(false);
+                navigate(`/app/${bot.id}`);
+                void refreshBots();
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+
+      {teamBotOpen ? (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <TeamBotDialog
+              onCancel={() => setTeamBotOpen(false)}
+              onCreated={(group) => {
+                setTeamBotOpen(false);
+                navigate(`/app/g/${group.id}`);
+                void refreshBots();
+              }}
             />
           </Suspense>
         </ErrorBoundary>

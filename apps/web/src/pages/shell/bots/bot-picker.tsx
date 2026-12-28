@@ -10,7 +10,7 @@ import {
   CommandSeparator,
   ListSearchInput,
 } from "@rakazo/ui-web";
-import { FolderPlus, Import, Info, Lock, Plus, Users } from "lucide-react";
+import { FolderPlus, Import, Info, Lock, Plus, Sparkles, Users, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { IconTooltip } from "../../../components/IconTooltip";
 
@@ -18,6 +18,8 @@ export function BotCreatePicker({
   bots,
   createLocked = false,
   onCreateBot,
+  onCreateFromGoal,
+  onCreateTeam,
   onImportAgent,
   onOpenBot,
   onCreateGroup,
@@ -28,6 +30,8 @@ export function BotCreatePicker({
   /** The Space keeps creating bots to its owners. */
   createLocked?: boolean;
   onCreateBot: () => void;
+  onCreateFromGoal?: () => void;
+  onCreateTeam?: () => void;
   /** The other way to get a bot: bring one over from another assistant. */
   onImportAgent: () => void;
   onOpenBot: (botId: string) => void;
@@ -44,12 +48,26 @@ export function BotCreatePicker({
   }, [bots, needle]);
   const createLabel = t`New bot`;
   const importLabel = t`Import an agent`;
+  const goalLabel = t`Start from a goal`;
+  const teamLabel = t`Create team`;
   const terms = needle.split(/\s+/);
   const showCreate =
     !needle ||
     [createLabel.toLowerCase(), "new bot"].some((label) =>
       terms.every((part) => label.includes(part)),
     );
+  const showGoal =
+    Boolean(onCreateFromGoal) &&
+    (!needle ||
+      [goalLabel.toLowerCase(), "start from a goal", "goal"].some((label) =>
+        terms.every((part) => label.includes(part)),
+      ));
+  const showTeam =
+    Boolean(onCreateTeam) &&
+    (!needle ||
+      [teamLabel.toLowerCase(), "create team", "team"].some((label) =>
+        terms.every((part) => label.includes(part)),
+      ));
   const showImport =
     !needle ||
     [importLabel.toLowerCase(), "import an agent"].some((label) =>
@@ -86,6 +104,34 @@ export function BotCreatePicker({
                   <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
                 </span>
                 {createLabel}
+              </CommandItem>
+            ) : null}
+            {showGoal ? (
+              <CommandItem
+                value="create-from-goal"
+                data-testid="create-from-goal"
+                disabled={createLocked}
+                onSelect={() => onCreateFromGoal?.()}
+                className="gap-2"
+              >
+                <span className="flex size-[22px] shrink-0 items-center justify-center">
+                  <Sparkles size={16} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                {goalLabel}
+              </CommandItem>
+            ) : null}
+            {showTeam ? (
+              <CommandItem
+                value="create-team"
+                data-testid="create-team"
+                disabled={createLocked}
+                onSelect={() => onCreateTeam?.()}
+                className="gap-2"
+              >
+                <span className="flex size-[22px] shrink-0 items-center justify-center">
+                  <UsersRound size={16} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                {teamLabel}
               </CommandItem>
             ) : null}
             {showImport ? (

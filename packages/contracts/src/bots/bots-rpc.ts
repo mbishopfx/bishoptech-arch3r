@@ -110,6 +110,30 @@ export const botsRpc = {
     importSetupState: oc.input(AgentImportSetupStateInput).output(AgentImportSetupStateSchema),
     templates: oc.output(z.array(BotTemplateListingSchema)),
     createFromTemplate: oc.input(CreateBotFromTemplateInput).output(CreateBotFromTemplateOutput),
+    createFromGoal: oc
+      .input(z.object({ goal: z.string().trim().min(3).max(500) }))
+      .output(z.object({ bot: BotSchema, routineCount: z.number().int() })),
+    createTeam: oc
+      .input(
+        z.object({
+          roleIds: z.array(z.string().trim().min(1).max(40)).min(2).max(10),
+        }),
+      )
+      .output(
+        z.object({
+          group: GroupSchema,
+          gaps: z.array(z.object({ role: z.string(), missing: z.array(z.string()) })),
+        }),
+      ),
+    teamAction: oc
+      .input(
+        z.object({
+          groupId: Id,
+          botId: Id,
+          action: z.enum(["fire", "promote"]),
+        }),
+      )
+      .output(z.object({ ok: z.literal(true), archivedGroup: z.boolean() })),
     templateSharing: oc.input(botId).output(BotTemplateSharingSchema),
     /** Asks this server's admins to list the bot's configuration as a template. */
     shareTemplate: oc.input(ShareBotTemplateInput).output(BotTemplateShareSchema),

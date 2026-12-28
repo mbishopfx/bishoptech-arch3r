@@ -116,6 +116,8 @@ export function ShellSidebar({
   setNewSpaceOpen,
   openAgentImport,
   setCreateBotOpen,
+  setGoalBotOpen,
+  setTeamBotOpen,
   chatMenu,
   pins,
   roster,
@@ -152,6 +154,8 @@ export function ShellSidebar({
   setNewSpaceOpen: (open: boolean) => void;
   openAgentImport: () => void;
   setCreateBotOpen: (open: boolean) => void;
+  setGoalBotOpen?: (open: boolean) => void;
+  setTeamBotOpen?: (open: boolean) => void;
   chatMenu: ChatMenuState;
   pins?: {
     rpc: RpcClient;
@@ -260,6 +264,8 @@ export function ShellSidebar({
             setNewSpaceOpen={setNewSpaceOpen}
             openAgentImport={openAgentImport}
             setCreateBotOpen={setCreateBotOpen}
+            setGoalBotOpen={setGoalBotOpen}
+            setTeamBotOpen={setTeamBotOpen}
           />
           {mini ||
           !(

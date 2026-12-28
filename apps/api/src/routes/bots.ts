@@ -83,6 +83,8 @@ import { enqueueBotIntroRun } from "../bots/bot-intro.js";
 import { validateBotModelUpdate } from "../bots/bot-model-update.js";
 import { loadBotForRemoval, memberComputersOnModeSwitch } from "../bots/bot-removal.js";
 import { anySharedAsTemplate } from "../bots/bot-template-shares.js";
+import { createGoalBot } from "../bots/goal-bot.js";
+import { changeTeamMember, createTeam } from "../bots/team.js";
 import { botEmailRoutes } from "../email/bot-email-address.js";
 import type { RouterDeps } from "../router.js";
 import { restoreBotAndRoutines, resumeRoutinesAfterRestore } from "../routines/routine-resume.js";
@@ -317,6 +319,50 @@ export function botsRoutes(ctx: RouterContext) {
           getLogger().error("bot intro run enqueue", error);
         });
         return bot;
+      }),
+      createFromGoal: authed.bots.createFromGoal.handler(async ({ context, input }) => {
+        const created = await createGoalBot(deps.prisma, repos, context.actor, input.goal);
+        deps.analytics?.capture(context.actor.userId, {
+          name: "bot_created",
+          origin: "goal",
+        });
+        return { bot: created.bot, routineCount: created.routineCount };
+      }),
+      createTeam: authed.bots.createTeam.handler(async ({ context, input }) => {
+        const created = await createTeam(
+          deps.prisma,
+          repos,
+          groupRepos,
+          context.actor,
+          input.roleIds,
+        );
+        deps.analytics?.capture(context.actor.userId, {
+          name: "bot_created",
+          origin: "team",
+        });
+        return created;
+      }),
+      teamAction: authed.bots.teamAction.handler(async ({ context, input }) => {
+        const result = await changeTeamMember(deps.prisma, groupRepos, context.actor, input);
+        if (result.archiveBotId) {
+          const bot = await repos.getBot(context.actor, result.archiveBotId);
+          await archiveBot(
+            {
+              meetingCalendar: deps.meetingCalendar,
+              prisma: deps.prisma,
+              sandbox: deps.sandbox,
+              home: deps.home,
+              jobs: deps.jobs,
+              events: deps.events,
+              artifacts: deps.artifacts,
+              dataDir: deps.dataDir,
+            },
+            bot,
+            computerContext(context.actor, bot.id, "archive"),
+            { actor: context.actor },
+          );
+        }
+        return { ok: true as const, archivedGroup: result.archivedGroup };
       }),
       importPreview: authed.bots.importPreview.handler(async ({ context, input }) =>
         previewAgentImport(agentImportServices as AgentImportServices, context.actor, input),

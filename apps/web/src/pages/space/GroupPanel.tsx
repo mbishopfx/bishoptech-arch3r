@@ -241,6 +241,7 @@ export function GroupSettings({
   onRemove,
   onClose,
   onOpenBot,
+  onTeamAction,
   covered = false,
   pages,
 }: {
@@ -250,6 +251,7 @@ export function GroupSettings({
   onRemove: () => Promise<void>;
   onClose: () => void;
   onOpenBot?: (botId: string) => void;
+  onTeamAction?: (botId: string, action: "fire" | "promote") => Promise<void>;
   /** A full-screen overlay is on top, so Escape belongs to it. */
   covered?: boolean;
   pages?: ReactNode;
@@ -270,6 +272,8 @@ export function GroupSettings({
     }
   }
   const [saving, setSaving] = useState(false);
+  const [teamBusy, setTeamBusy] = useState<string | null>(null);
+  const teamChat = group.name.toLowerCase().endsWith(" team");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(false);
@@ -356,6 +360,44 @@ export function GroupSettings({
           onChange={saving ? undefined : setSelected}
           onOpenBot={onOpenBot}
         />
+        {onTeamAction && teamChat ? (
+          <section className="mt-4 flex flex-col gap-2">
+            <SectionHeading variant="label">
+              <Trans>Team</Trans>
+            </SectionHeading>
+            {group.members.map((member) => (
+              <div key={member.botId} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate">{member.name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={Boolean(teamBusy)}
+                  onClick={() => {
+                    setTeamBusy(member.botId);
+                    void onTeamAction(member.botId, "promote")
+                      .catch((cause) => setError(errorText(cause, t`Could not promote`)))
+                      .finally(() => setTeamBusy(null));
+                  }}
+                >
+                  <Trans>Promote</Trans>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={Boolean(teamBusy)}
+                  onClick={() => {
+                    setTeamBusy(member.botId);
+                    void onTeamAction(member.botId, "fire")
+                      .catch((cause) => setError(errorText(cause, t`Could not fire`)))
+                      .finally(() => setTeamBusy(null));
+                  }}
+                >
+                  <Trans>Fire</Trans>
+                </Button>
+              </div>
+            ))}
+          </section>
+        ) : null}
         <Button
           className="mt-5 w-full"
           disabled={saving || !validSelection(name, selected)}
