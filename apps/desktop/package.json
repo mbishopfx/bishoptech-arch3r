@@ -1,7 +1,7 @@
 {
   "name": "@rakazo/desktop",
   "productName": "ARCH3R",
-  "version": "0.40.0",
+  "version": "0.40.11",
   "author": {
     "name": "BishopTech"
   },
@@ -119,9 +119,11 @@
         "dmg",
         "zip"
       ],
+      "artifactName": "ARCH3R-AI-${version}-${arch}-mac.${ext}",
       "notarize": true
     },
     "dmg": {
+      "artifactName": "ARCH3R-AI-${version}-${arch}.${ext}",
       "title": "${productName}",
       "iconSize": 100,
       "window": {
@@ -197,7 +199,7 @@
       {
         "provider": "github",
         "owner": "mbishopfx",
-        "repo": "bishoptech-rakazo"
+        "repo": "bishoptech-arch3r"
       }
     ]
   }

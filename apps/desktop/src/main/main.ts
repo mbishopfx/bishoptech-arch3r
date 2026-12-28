@@ -179,8 +179,8 @@ const updaterEnvironment = {
   // A `--dir` build has no update feed to read.
   packaged: app.isPackaged && existsSync(path.join(process.resourcesPath, "app-update.yml")),
   version: app.getVersion(),
-  // Do not consume updates until an ARCH3R signing identity and feed are verified.
-  disabled: true,
+  // The installed app reads updates from mbishopfx/bishoptech-arch3r.
+  disabled: false,
   installedVersion: process.platform === "darwin" ? installedBundleVersion : undefined,
 };
 let hostScreen: HostScreen | undefined;
