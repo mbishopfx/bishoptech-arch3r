@@ -5,7 +5,7 @@ import type { NativeSymbol } from "../../components/native/native-symbol";
 
 type WorkspaceAppMeta = {
   readonly label: () => string;
-  readonly ios: "envelope" | "calendar" | "rectangle.split.3x1" | "tablecells";
+  readonly ios: "envelope" | "calendar" | "rectangle.split.3x1" | "tablecells" | "person.2";
   readonly android: ComponentProps<typeof NativeSymbol>["android"];
 };
 
@@ -26,5 +26,10 @@ export const WORKSPACE_APP_META: Record<WorkspaceAppId, WorkspaceAppMeta> = {
     label: () => workspaceAppLabel("collections"),
     ios: "tablecells",
     android: "grid-outline",
+  },
+  crm: {
+    label: () => workspaceAppLabel("crm"),
+    ios: "person.2",
+    android: "people-outline",
   },
 };
