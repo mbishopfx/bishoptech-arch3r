@@ -645,6 +645,11 @@ export default function Account() {
                   icon: { ios: "flask", android: "flask-outline" },
                 })
               : null}
+            {settingsLink({
+              title: t`CRM connector`,
+              href: "/crm-connector",
+              icon: { ios: "link", android: "link-outline" },
+            })}
           </SettingsGroup>
         ) : null}
 

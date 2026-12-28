@@ -1156,6 +1156,7 @@ it.each([false, true])(
         ...links,
         "Usage",
         "Labs",
+        "CRM connector",
         "Send feedback",
       ]);
       const artifacts = view.button("Artifacts")!;

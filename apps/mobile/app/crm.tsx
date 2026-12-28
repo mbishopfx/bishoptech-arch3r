@@ -8,6 +8,7 @@ import { useMobileTokens } from "../lib/native/native";
 import { useScreenHeader } from "../lib/navigation/screen-header";
 import { refreshRpcQueries, rpcQuery, useSave } from "../lib/query/query";
 import { useScreenQuery } from "../lib/query/screen-query";
+import * as SecureStore from "expo-secure-store";
 
 const ARCH3R_AUTH = "https://fqlevtibcjkflvcczcce.supabase.co/auth/v1/token?grant_type=password";
 const ARCH3R_KEY = "sb_publishable_zp-XFxoRL6RjdGwVhv8stw_PNhFiqnC";
@@ -63,6 +64,7 @@ export default function CrmScreen() {
     onSaved: (credential) => {
       setPassword("");
       setConnectorToken(credential);
+      void SecureStore.setItemAsync("arch3r.crmConnectorToken", credential);
       void refreshRpcQueries("crm/status");
       void refreshRpcQueries("crm/list");
     },

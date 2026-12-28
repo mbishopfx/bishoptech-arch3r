@@ -194,6 +194,13 @@ export default function SettingsLayout() {
           contentStyle: { backgroundColor: native.groupedPage },
         }}
       />
+      <Stack.Screen
+        name="crm-connector"
+        options={{
+          ...glassHeaderOptions(t`CRM connector`),
+          contentStyle: { backgroundColor: native.groupedPage },
+        }}
+      />
       <Stack.Screen name="team-conversation" />
       <Stack.Screen name="integrations" options={glassHeaderOptions(t`Integrations`)} />
       <Stack.Screen name="skills" options={glassHeaderOptions(t`Skills`)} />
