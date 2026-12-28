@@ -40,6 +40,7 @@ export default function CrmScreen() {
   const tokens = useMobileTokens();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [connectorToken, setConnectorToken] = useState<string | null>(null);
   useScreenHeader({ title: t`CRM` });
   const statusRead = rpcQuery("crm/status");
   const listRead = rpcQuery("crm/list", {});
@@ -53,13 +54,15 @@ export default function CrmScreen() {
       await send("capabilities/install", {
         kind: "mcp",
         name: "ARCH3R CRM",
-        source: link.source,
+        source: "https://www.arch3rai.com/api/mcp/crm",
         credential: link.credential,
         config: { preset: "custom", auth: { type: "bearer" } },
       });
+      return link.credential;
     },
-    onSaved: () => {
+    onSaved: (credential) => {
       setPassword("");
+      setConnectorToken(credential);
       void refreshRpcQueries("crm/status");
       void refreshRpcQueries("crm/list");
     },
@@ -71,6 +74,17 @@ export default function CrmScreen() {
       contentContainerStyle={{ padding: 16, gap: 16 }}
       keyboardShouldPersistTaps="handled"
     >
+      {connectorToken ? (
+        <View style={{ gap: 6 }}>
+          <Text style={{ color: tokens.foreground, fontWeight: "600" }}>{t`Connector for other platforms`}</Text>
+          <Text selectable style={{ color: tokens.mutedForeground }}>
+            https://www.arch3rai.com/api/mcp/crm
+          </Text>
+          <Text selectable style={{ color: tokens.foreground }}>
+            {connectorToken}
+          </Text>
+        </View>
+      ) : null}
       {status.data?.connected ? (
         <Text style={{ color: tokens.mutedForeground }}>{t`ARCH3R CRM is connected.`}</Text>
       ) : (
