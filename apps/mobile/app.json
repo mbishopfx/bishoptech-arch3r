@@ -12,11 +12,11 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/arch3r-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#FCFCFC",
+          "backgroundColor": "#111111",
           "dark": {
-            "backgroundColor": "#141414"
+            "backgroundColor": "#111111"
           }
         }
       ],
@@ -26,29 +26,29 @@
         "expo-audio",
         {
           "enableBackgroundPlayback": false,
-          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
+          "microphonePermission": "ARCH3R uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "speechRecognitionPermission": "Rakazo turns your speech into messages during voice calls.",
-          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
+          "speechRecognitionPermission": "ARCH3R turns your speech into messages during voice calls.",
+          "microphonePermission": "ARCH3R uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "expo-localization",
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "Rakazo saves photos and videos you download from Artifacts to your photo library.",
+          "savePhotosPermission": "ARCH3R saves photos and videos you download from Artifacts to your photo library.",
           "granularPermissions": []
         }
       ],
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow Rakazo to read and add events in calendars you choose for your bots.",
-          "remindersPermission": "Allow Rakazo to create and complete reminders in lists you choose for your bots."
+          "calendarPermission": "Allow ARCH3R to read and add events in calendars you choose for your bots.",
+          "remindersPermission": "Allow ARCH3R to create and complete reminders in lists you choose for your bots."
         }
       ],
       "@react-native-vector-icons/ionicons",
@@ -62,9 +62,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Rakazo uses your photo library so you can attach images to a bot message.",
-          "cameraPermission": "Rakazo uses the camera so you can attach photos to a bot message.",
-          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
+          "photosPermission": "ARCH3R uses your photo library so you can attach images to a bot message.",
+          "cameraPermission": "ARCH3R uses the camera so you can attach photos to a bot message.",
+          "microphonePermission": "ARCH3R uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "./plugins/with-share-extension",
@@ -144,9 +144,9 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "Rakazo uses the camera so you can attach photos to a bot message.",
-        "NSPhotoLibraryUsageDescription": "Rakazo uses your photo library so you can attach images to a bot message.",
-        "NSLocalNetworkUsageDescription": "Rakazo connects to a self-hosted Rakazo server on your local network.",
+        "NSCameraUsageDescription": "ARCH3R uses the camera so you can attach photos to a bot message.",
+        "NSPhotoLibraryUsageDescription": "ARCH3R uses your photo library so you can attach images to a bot message.",
+        "NSLocalNetworkUsageDescription": "ARCH3R connects to a self-hosted ARCH3R server on your local network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
@@ -160,14 +160,13 @@
     },
     "android": {
       "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
-      "package": "com.rakazo.app",
+      "package": "dev.bishoptech.arch3r",
       "versionCode": 10,
       "softwareKeyboardLayoutMode": "resize",
-      "icon": "./assets/icon.png",
+      "icon": "./assets/arch3r-icon.png",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "monochromeImage": "./assets/monochrome-icon.png",
-        "backgroundImage": "./assets/icon-background.png"
+        "foregroundImage": "./assets/arch3r-icon.png",
+        "backgroundColor": "#111111"
       }
     },
     "web": {
