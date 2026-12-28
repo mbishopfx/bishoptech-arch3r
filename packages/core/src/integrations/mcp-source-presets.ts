@@ -520,6 +520,17 @@ const google = (id: string, name: string, app: string, description: string): Sou
 
 /** MCP services offered as one-step sources. A preset with a URL always connects there. */
 export const MCP_SOURCE_PRESETS: SourcePreset[] = [
+  {
+    id: "arch3r-crm",
+    name: "ARCH3R CRM",
+    url: "http://127.0.0.1/mcp/crm",
+    site: "https://www.arch3rai.com",
+    description:
+      "Save and update leads in this ARCH3R CRM. Sign in with the email and password from your managed ARCH3R account.",
+    signIn: false,
+    featured: true,
+    connectHint: "Use the same email and password you use to sign in to ARCH3R.",
+  },
   { ...google("gmail", "Gmail", "gmail", "Read, draft, and send email"), featured: true },
   {
     ...google("google-calendar", "Google Calendar", "calendar", "Read and schedule events"),
@@ -549,7 +560,7 @@ export const MCP_SOURCE_PRESETS: SourcePreset[] = [
     url: "https://api.githubcopilot.com/mcp/",
     featured: true,
     credentialHelpUrl:
-      "https://github.com/settings/personal-access-tokens/new?name=Rakazo&description=Manage+repositories%2C+issues%2C+and+pull+requests&expires_in=90&contents=write&issues=write&pull_requests=write",
+      "https://github.com/settings/personal-access-tokens/new?name=ARCH3R&description=Manage+repositories%2C+issues%2C+and+pull+requests&expires_in=90&contents=write&issues=write&pull_requests=write",
     deviceFlow: {
       authorizationEndpoint: "https://github.com/login/device/code",
       tokenEndpoint: "https://github.com/login/oauth/access_token",
