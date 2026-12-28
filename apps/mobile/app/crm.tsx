@@ -1,14 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
 import type { CrmLead, CrmStage } from "@rakazo/contracts";
 import { CRM_STAGES } from "@rakazo/contracts";
-import { useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import * as SecureStore from "expo-secure-store";
+import { useMemo, useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { NativeActionButton } from "../components/native/native-action-button";
 import { useMobileTokens } from "../lib/native/native";
 import { useScreenHeader } from "../lib/navigation/screen-header";
 import { refreshRpcQueries, rpcQuery, useSave } from "../lib/query/query";
 import { useScreenQuery } from "../lib/query/screen-query";
-import * as SecureStore from "expo-secure-store";
 
 const ARCH3R_AUTH = "https://fqlevtibcjkflvcczcce.supabase.co/auth/v1/token?grant_type=password";
 const ARCH3R_KEY = "sb_publishable_zp-XFxoRL6RjdGwVhv8stw_PNhFiqnC";
@@ -36,17 +36,31 @@ async function arch3rAccessToken(email: string, password: string) {
   return body.access_token;
 }
 
+function refreshCrm() {
+  void refreshRpcQueries("crm/status");
+  void refreshRpcQueries("crm/list");
+}
+
 export default function CrmScreen() {
   const { t } = useLingui();
   const tokens = useMobileTokens();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [connectorToken, setConnectorToken] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [stage, setStage] = useState<CrmStage | "all">("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [draftName, setDraftName] = useState("");
+  const [draftCompany, setDraftCompany] = useState("");
+  const [draftEmail, setDraftEmail] = useState("");
   useScreenHeader({ title: t`CRM` });
-  const statusRead = rpcQuery("crm/status");
-  const listRead = rpcQuery("crm/list", {});
-  const status = useScreenQuery(statusRead);
-  const leads = useScreenQuery(listRead);
+  const status = useScreenQuery(rpcQuery("crm/status"));
+  const leads = useScreenQuery(
+    rpcQuery("crm/list", {
+      query: query.trim() || undefined,
+      stage: stage === "all" ? undefined : stage,
+    }),
+  );
   const connect = useSave({
     sensitive: true,
     save: async (input: { email: string; password: string }, send) => {
@@ -59,76 +73,78 @@ export default function CrmScreen() {
         credential: link.credential,
         config: { preset: "custom", auth: { type: "bearer" } },
       });
-      return link.credential;
+      await SecureStore.setItemAsync("arch3r.crmConnectorToken", link.credential);
     },
-    onSaved: (credential) => {
+    onSaved: () => {
       setPassword("");
-      setConnectorToken(credential);
-      void SecureStore.setItemAsync("arch3r.crmConnectorToken", credential);
-      void refreshRpcQueries("crm/status");
-      void refreshRpcQueries("crm/list");
+      refreshCrm();
+    },
+  });
+  const move = useSave({
+    save: (input: { id: string; stage: CrmStage }, send) => send("crm/setStage", input),
+    onSaved: refreshCrm,
+  });
+  const addNote = useSave({
+    save: (input: { id: string; summary: string }, send) => send("crm/addNote", input),
+    onSaved: () => {
+      setNote("");
+      refreshCrm();
+    },
+  });
+  const addLead = useSave({
+    save: (input: { name: string; company?: string; email?: string }, send) =>
+      send("crm/upsert", input),
+    onSaved: () => {
+      setDraftName("");
+      setDraftCompany("");
+      setDraftEmail("");
+      refreshCrm();
     },
   });
   const rows = leads.data ?? [];
+  const selected = useMemo(
+    () => rows.find((lead) => lead.id === selectedId) ?? null,
+    [rows, selectedId],
+  );
+  const field = {
+    color: tokens.foreground,
+    backgroundColor: tokens.muted,
+    borderRadius: 12,
+    padding: 14,
+  };
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: 16, gap: 16 }}
       keyboardShouldPersistTaps="handled"
     >
-      {connectorToken ? (
-        <View style={{ gap: 6 }}>
-          <Text style={{ color: tokens.foreground, fontWeight: "600" }}>{t`Connector for other platforms`}</Text>
-          <Text selectable style={{ color: tokens.mutedForeground }}>
-            https://www.arch3rai.com/api/mcp/crm
-          </Text>
-          <Text selectable style={{ color: tokens.foreground }}>
-            {connectorToken}
-          </Text>
-        </View>
-      ) : null}
       {status.data?.connected ? (
-        <Text style={{ color: tokens.mutedForeground }}>{t`ARCH3R CRM is connected.`}</Text>
+        <Text style={{ color: tokens.mutedForeground }}>
+          {t`ARCH3R CRM is connected. ${status.data.leadCount} leads.`}
+        </Text>
       ) : (
         <View style={{ gap: 10 }}>
           <Text style={{ color: tokens.foreground, fontSize: 18, fontWeight: "600" }}>
             {t`Sign in to ARCH3R CRM`}
           </Text>
-          <Text style={{ color: tokens.mutedForeground }}>
-            {t`Use the same email and password you use to sign in to ARCH3R.`}
-          </Text>
           <TextInput
             autoCapitalize="none"
-            autoComplete="username"
             keyboardType="email-address"
             onChangeText={setEmail}
             placeholder={t`Email`}
             placeholderTextColor={tokens.mutedForeground}
-            style={{
-              color: tokens.foreground,
-              backgroundColor: tokens.muted,
-              borderRadius: 12,
-              padding: 14,
-            }}
+            style={field}
             value={email}
           />
           <TextInput
-            autoComplete="current-password"
             onChangeText={setPassword}
             placeholder={t`Password`}
             placeholderTextColor={tokens.mutedForeground}
             secureTextEntry
-            style={{
-              color: tokens.foreground,
-              backgroundColor: tokens.muted,
-              borderRadius: 12,
-              padding: 14,
-            }}
+            style={field}
             value={password}
           />
-          {connect.error ? (
-            <Text style={{ color: tokens.destructive }}>{connect.error.message}</Text>
-          ) : null}
+          {connect.error ? <Text style={{ color: tokens.destructive }}>{connect.error.message}</Text> : null}
           <NativeActionButton
             disabled={connect.pending || !email.trim() || !password}
             label={connect.pending ? t`Connecting…` : t`Connect ARCH3R CRM`}
@@ -136,18 +152,65 @@ export default function CrmScreen() {
           />
         </View>
       )}
-      {CRM_STAGES.map((stage) => {
-        const group = rows.filter((lead) => lead.stage === stage);
-        if (group.length === 0) return null;
-        return (
-          <View key={stage} style={{ gap: 8 }}>
-            <Text style={{ color: tokens.mutedForeground }}>{STAGE_LABEL[stage]}</Text>
-            {group.map((lead) => (
-              <LeadRow key={lead.id} lead={lead} />
-            ))}
+      <TextInput
+        onChangeText={setQuery}
+        placeholder={t`Search leads`}
+        placeholderTextColor={tokens.mutedForeground}
+        style={field}
+        value={query}
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <StageChip current={stage} label={t`All`} onPress={() => setStage("all")} value="all" />
+        {CRM_STAGES.map((item) => (
+          <StageChip
+            current={stage}
+            key={item}
+            label={STAGE_LABEL[item]}
+            onPress={() => setStage(item)}
+            value={item}
+          />
+        ))}
+      </ScrollView>
+      {rows.map((lead) => (
+        <Pressable key={lead.id} onPress={() => setSelectedId(lead.id === selectedId ? null : lead.id)}>
+          <View style={{ backgroundColor: tokens.muted, borderRadius: 14, padding: 14, gap: 4 }}>
+            <Text style={{ color: tokens.foreground, fontWeight: "600" }}>{lead.name}</Text>
+            <Text style={{ color: tokens.mutedForeground }}>
+              {[lead.company, STAGE_LABEL[lead.stage]].filter(Boolean).join(" · ")}
+            </Text>
           </View>
-        );
-      })}
+        </Pressable>
+      ))}
+      {selected ? (
+        <LeadDetail
+          lead={selected}
+          note={note}
+          onNote={setNote}
+          onSaveNote={() => {
+            if (note.trim()) addNote.run({ id: selected.id, summary: note.trim() });
+          }}
+          onStage={(next) => move.run({ id: selected.id, stage: next })}
+          saving={addNote.pending || move.pending}
+        />
+      ) : null}
+      <View style={{ gap: 10 }}>
+        <Text style={{ color: tokens.foreground, fontWeight: "600" }}>{t`Add a lead`}</Text>
+        <TextInput onChangeText={setDraftName} placeholder={t`Name`} placeholderTextColor={tokens.mutedForeground} style={field} value={draftName} />
+        <TextInput onChangeText={setDraftCompany} placeholder={t`Company`} placeholderTextColor={tokens.mutedForeground} style={field} value={draftCompany} />
+        <TextInput autoCapitalize="none" keyboardType="email-address" onChangeText={setDraftEmail} placeholder={t`Email`} placeholderTextColor={tokens.mutedForeground} style={field} value={draftEmail} />
+        {addLead.error ? <Text style={{ color: tokens.destructive }}>{addLead.error.message}</Text> : null}
+        <NativeActionButton
+          disabled={addLead.pending || !draftName.trim()}
+          label={addLead.pending ? t`Saving…` : t`Save lead`}
+          onPress={() =>
+            addLead.run({
+              name: draftName.trim(),
+              company: draftCompany.trim() || undefined,
+              email: draftEmail.trim() || undefined,
+            })
+          }
+        />
+      </View>
       {leads.data && rows.length === 0 ? (
         <Text style={{ color: tokens.mutedForeground }}>{t`No leads yet.`}</Text>
       ) : null}
@@ -155,14 +218,81 @@ export default function CrmScreen() {
   );
 }
 
-function LeadRow({ lead }: { lead: CrmLead }) {
+function StageChip({
+  current,
+  label,
+  onPress,
+  value,
+}: {
+  current: CrmStage | "all";
+  label: string;
+  onPress: () => void;
+  value: CrmStage | "all";
+}) {
+  const tokens = useMobileTokens();
+  const on = current === value;
+  return (
+    <Pressable onPress={onPress}>
+      <Text
+        style={{
+          color: on ? "#fff" : tokens.foreground,
+          backgroundColor: on ? "#e10600" : tokens.muted,
+          borderRadius: 999,
+          overflow: "hidden",
+          paddingHorizontal: 12,
+          paddingVertical: 8,
+        }}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function LeadDetail({
+  lead,
+  note,
+  onNote,
+  onSaveNote,
+  onStage,
+  saving,
+}: {
+  lead: CrmLead;
+  note: string;
+  onNote: (value: string) => void;
+  onSaveNote: () => void;
+  onStage: (stage: CrmStage) => void;
+  saving: boolean;
+}) {
+  const { t } = useLingui();
   const tokens = useMobileTokens();
   return (
-    <View style={{ backgroundColor: tokens.muted, borderRadius: 14, padding: 14 }}>
-      <Text style={{ color: tokens.foreground, fontWeight: "600" }}>{lead.name}</Text>
-      {lead.company ? (
-        <Text style={{ color: tokens.mutedForeground, marginTop: 2 }}>{lead.company}</Text>
-      ) : null}
+    <View style={{ gap: 10 }}>
+      <Text style={{ color: tokens.foreground, fontSize: 18, fontWeight: "600" }}>{lead.name}</Text>
+      {[lead.email, lead.phone, lead.website, lead.summary].filter(Boolean).map((line) => (
+        <Text key={line} selectable style={{ color: tokens.mutedForeground }}>
+          {line}
+        </Text>
+      ))}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {CRM_STAGES.map((item) => (
+          <StageChip
+            current={lead.stage}
+            key={item}
+            label={STAGE_LABEL[item]}
+            onPress={() => onStage(item)}
+            value={item}
+          />
+        ))}
+      </ScrollView>
+      <TextInput
+        onChangeText={onNote}
+        placeholder={t`Add a note`}
+        placeholderTextColor={tokens.mutedForeground}
+        style={{ color: tokens.foreground, backgroundColor: tokens.muted, borderRadius: 12, padding: 14 }}
+        value={note}
+      />
+      <NativeActionButton disabled={saving || !note.trim()} label={t`Save note`} onPress={onSaveNote} />
     </View>
   );
 }

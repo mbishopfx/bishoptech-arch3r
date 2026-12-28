@@ -21,7 +21,7 @@ export type PluginCategory = (typeof PLUGIN_CATEGORIES)[number];
 /** The chip-less filter behind the uncategorized section's View all. */
 export const OTHER_PLUGINS = "other";
 
-export const BUILD_A_PLUGIN_DOCS_URL = "https://rakazo.com/docs/build-a-plugin/";
+export const BUILD_A_PLUGIN_DOCS_URL = "https://www.arch3rai.com";
 
 /** Registries use their own coarse labels; these are the ones that already say what a plugin is for. */
 const REGISTRY_CATEGORIES: Record<string, PluginCategory> = {
@@ -377,7 +377,7 @@ export const CURATED_SKILL_PACKS: readonly PluginMarketplaceEntry[] = [
     logo: null,
     homepage: "https://skills.sh",
     domains: ["skills.sh"],
-    registry: "Rakazo",
+    registry: "ARCH3R",
     source: "rakazo://skills/find-skills",
     installedSource: "rakazo://skills/find-skills",
     hasConnector: false,
@@ -393,7 +393,7 @@ export const CURATED_SKILL_PACKS: readonly PluginMarketplaceEntry[] = [
     logo: null,
     homepage: "https://vercel.com/domains",
     domains: ["vercel.com"],
-    registry: "Rakazo",
+    registry: "ARCH3R",
     source: "rakazo://skills/find-a-domain",
     installedSource: "rakazo://skills/find-a-domain",
     hasConnector: false,
@@ -410,7 +410,7 @@ export const CURATED_SKILL_PACKS: readonly PluginMarketplaceEntry[] = [
     logo: null,
     homepage: "https://github.com/mvanhorn/last30days-skill",
     domains: [],
-    registry: "Rakazo",
+    registry: "ARCH3R",
     source: "https://github.com/mvanhorn/last30days-skill@c947908e14d51f2c1b6232281ca857d97718cb2d",
     installedSource: "https://github.com/mvanhorn/last30days-skill",
     hasConnector: false,
