@@ -126,6 +126,7 @@ import { mountSharedPages } from "./content/shared-pages.js";
 import { appUserDevices } from "./devices/app-user-devices.js";
 import { apiEmail, emailErrorLogger } from "./email/email.js";
 import { mountEmailInboundRoute } from "./email/email-inbound.js";
+import { mountCrmMcp } from "./crm/crm-mcp.js";
 import { lifecycleEmailScheduler } from "./email/lifecycle-email.js";
 import { marketingEmailRoutes, sendWelcomeEmail } from "./email/marketing-email.js";
 import { sendReferralEmails } from "./email/referral-email.js";
@@ -845,6 +846,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   }
   if (messagingInstallations) mountSlackInstallCallback(app, env.webOrigin);
   mountRpcRoute(app, router, requestSession, env);
+  mountCrmMcp(app, prisma);
   await mountBotAccess(app, { ...routerDeps, router, encryptionKey: env.encryptionKey }, mcpAuth);
   mountExportRoutes(app, { prisma, auth, artifacts, home, sessionActor, env });
   mountArtifactHttpRoutes(app, routerDeps, sessionActor, env);

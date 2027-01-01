@@ -171,15 +171,43 @@ export default function CrmScreen() {
           />
         ))}
       </ScrollView>
-      {rows.map((lead) => (
-        <Pressable key={lead.id} onPress={() => setSelectedId(lead.id === selectedId ? null : lead.id)}>
-          <View style={{ backgroundColor: tokens.muted, borderRadius: 14, padding: 14, gap: 4 }}>
-            <Text style={{ color: tokens.foreground, fontWeight: "600" }}>{lead.name}</Text>
-            <Text style={{ color: tokens.mutedForeground }}>
-              {[lead.company, STAGE_LABEL[lead.stage]].filter(Boolean).join(" · ")}
-            </Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {[
+          [t`Replies`, rows.filter((lead) => lead.stage === "replied").length],
+          [t`Meetings`, rows.filter((lead) => lead.stage === "meeting").length],
+          [t`Checking`, rows.filter((lead) => lead.stage === "outreach").length],
+        ].map(([label, count]) => (
+          <View key={String(label)} style={{ backgroundColor: tokens.muted, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
+            <Text style={{ color: tokens.foreground, fontWeight: "700" }}>{count}</Text>
+            <Text style={{ color: tokens.mutedForeground }}>{label}</Text>
           </View>
-        </Pressable>
+        ))}
+      </View>
+      {groupPhonePlays(rows).map((group) => (
+        <View key={group.play} style={{ gap: 8 }}>
+          <Text style={{ color: tokens.foreground, fontWeight: "600" }}>
+            {group.play} · {group.leads.length}
+          </Text>
+          <Text style={{ color: tokens.mutedForeground }}>{group.why}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {group.leads.map((lead) => (
+              <Pressable key={lead.id} onPress={() => setSelectedId(lead.id === selectedId ? null : lead.id)}>
+                <Text
+                  style={{
+                    color: selectedId === lead.id ? "#fff" : tokens.foreground,
+                    backgroundColor: selectedId === lead.id ? "#e10600" : tokens.muted,
+                    borderRadius: 999,
+                    overflow: "hidden",
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                  }}
+                >
+                  {lead.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
       ))}
       {selected ? (
         <LeadDetail
@@ -216,6 +244,19 @@ export default function CrmScreen() {
       ) : null}
     </ScrollView>
   );
+}
+
+function groupPhonePlays(leads: CrmLead[]) {
+  const groups = [
+    { play: "Answer the reply", why: "They already wrote back.", match: (lead: CrmLead) => lead.stage === "replied" },
+    { play: "Prep the meeting", why: "A meeting is the current stage.", match: (lead: CrmLead) => lead.stage === "meeting" },
+    { play: "Draft the first note", why: "Email is on file.", match: (lead: CrmLead) => lead.stage === "qualified" || (lead.stage === "new" && Boolean(lead.email)) },
+    { play: "Find a way to reach them", why: "No email on file.", match: (lead: CrmLead) => lead.stage === "new" && !lead.email },
+    { play: "Check for a reply", why: "Already in outreach.", match: (lead: CrmLead) => lead.stage === "outreach" },
+  ];
+  return groups
+    .map((group) => ({ ...group, leads: leads.filter(group.match) }))
+    .filter((group) => group.leads.length > 0);
 }
 
 function StageChip({

@@ -12,6 +12,8 @@ export function workspaceAppLabel(id: WorkspaceAppId): string {
       return t`Tasks`;
     case "collections":
       return t`Lists`;
+    case "crm":
+      return t`CRM`;
   }
 }
 
@@ -32,6 +34,10 @@ export function labCopy() {
     collections: {
       title: workspaceAppLabel("collections"),
       description: t`Track contacts, deals, projects, and custom lists your bots keep up to date`,
+    },
+    crm: {
+      title: workspaceAppLabel("crm"),
+      description: t`Leads, pipeline, and outreach your bots and other agents can update`,
     },
   };
 

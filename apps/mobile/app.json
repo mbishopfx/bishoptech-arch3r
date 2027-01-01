@@ -161,7 +161,7 @@
     "android": {
       "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
       "package": "dev.bishoptech.arch3r",
-      "versionCode": 10,
+      "versionCode": 12,
       "softwareKeyboardLayoutMode": "resize",
       "icon": "./assets/arch3r-icon.png",
       "adaptiveIcon": {

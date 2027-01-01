@@ -119,6 +119,7 @@ const CalendarPage = lazyComponent(() =>
 const CollectionsPage = lazyComponent(() =>
   import("./pages/space/Collections").then((module) => module.CollectionsPage),
 );
+const CrmPage = lazyComponent(() => import("./pages/space/Crm").then((module) => module.CrmPage));
 const MailPage = lazyComponent(() =>
   import("./pages/space/Mail").then((module) => module.MailPage),
 );
@@ -211,6 +212,7 @@ function SessionApp() {
   const calendarEnabled = workspaceApps.some((app) => app.id === "calendar");
   const boardEnabled = workspaceApps.some((app) => app.id === "board");
   const collectionsEnabled = workspaceApps.some((app) => app.id === "collections");
+  const crmEnabled = workspaceApps.some((app) => app.id === "crm");
   const session = authClient.useSession();
   const { pathname, search } = useLocation();
   const screen =
@@ -571,6 +573,11 @@ function SessionApp() {
                     <Route element={<CallLayout />}>
                       <Route path="/app/collections" element={<CollectionsPage />} />
                       <Route path="/app/collections/:collectionId" element={<CollectionsPage />} />
+                    </Route>
+                  ) : null}
+                  {crmEnabled ? (
+                    <Route element={<CallLayout />}>
+                      <Route path="/app/crm" element={<CrmPage />} />
                     </Route>
                   ) : null}
                 </Route>

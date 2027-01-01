@@ -68,10 +68,19 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
   // Where the deployment runs computers once an admin's choice in Settings applies.
   const sandboxProvider = effectiveSandboxProvider(setup.settings, deps.env.sandboxProvider);
   const deploymentLabs = deps.env.deploymentLabs ?? [];
-  const labs = resolveLabs(user.labs, deploymentLabs);
+  const arch3rCredential = await deps.prisma.userModelCredential.findFirst({
+    where: { userId: actor.userId, provider: "arch3r" },
+    select: { id: true },
+  });
+  const labs = resolveLabs(user.labs, deploymentLabs).filter(
+    (feature) => feature !== "crm" || arch3rCredential !== null,
+  );
   return {
     labs,
-    labsAvailable: LAB_FEATURES.filter((feature) => !deploymentLabs.includes(feature)),
+    labsAvailable: LAB_FEATURES.filter(
+      (feature) =>
+        !deploymentLabs.includes(feature) && (feature !== "crm" || arch3rCredential !== null),
+    ),
     ticketBoardEnabled: labs.includes("board"),
     meetingsEnabled,
     inboundOrigin: deps.env.publishedInboundOrigin,

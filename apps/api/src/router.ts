@@ -75,6 +75,7 @@ import { calendarRoutes } from "./routes/calendar.js";
 import { capabilitiesRoutes } from "./routes/capabilities.js";
 import { cloudAccountRoutes } from "./routes/cloud-accounts.js";
 import { collectionsRoutes } from "./routes/collections.js";
+import { crmRoutes } from "./routes/crm.js";
 import { computerRoutes } from "./routes/computer.js";
 import { computerProviderRoutes } from "./routes/computer-provider.js";
 import { connectionsRoutes } from "./routes/connections.js";
@@ -289,6 +290,7 @@ export function createRouter(deps: RouterDeps) {
     ...pagesRoutes(ctx),
     ...pinsRoutes(ctx),
     ...collectionsRoutes(ctx),
+    ...crmRoutes(ctx),
     ...calendarRoutes(ctx),
     ...mailRoutes(ctx),
     ...paymentWalletRoutes(ctx),
