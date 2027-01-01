@@ -209,7 +209,7 @@ export function useOnboardingModel({
         ? [
             {
               value: CREDITS_OPTION,
-              label: t`Rakazo credits`,
+              label: t`ARCH3R AI credits`,
             },
           ]
         : []),
@@ -357,6 +357,7 @@ export function useOnboardingModel({
     setAmount,
     offerCredits,
     starterCredits,
+    finishConnection: onConnected,
     continueWithCredits: starterCredits ? onConnected : () => funding.run(undefined),
     beginSelectedSubscriptionSignIn,
   };

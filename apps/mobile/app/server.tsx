@@ -219,6 +219,15 @@ export default function ServerScreen() {
             <SettingsGroup>
               <SettingsRow
                 accessibilityRole="button"
+                title={t`Add cloud account`}
+                detail="bot.arch3rai.com"
+                disabled={pending}
+                dimmed={pending}
+                chevron="right"
+                onPress={() => void save({ apiBase: "https://bot.arch3rai.com", headers: {} })}
+              />
+              <SettingsRow
+                accessibilityRole="button"
                 title={t`Pair with computer`}
                 disabled={pending}
                 dimmed={pending}

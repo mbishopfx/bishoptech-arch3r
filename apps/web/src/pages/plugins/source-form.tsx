@@ -29,6 +29,7 @@ export function useSourceForm() {
   const [sourceName, setSourceName] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [credential, setCredential] = useState("");
+  const [email, setEmail] = useState("");
   const [authType, setAuthType] = useState<SourceAuth>("bearer");
   const [authName, setAuthName] = useState("x-api-key");
   const [sourceHint, setSourceHint] = useState<string | null>(null);
@@ -42,6 +43,7 @@ export function useSourceForm() {
     setSourceName(preset?.name ?? "");
     setSourceUrl(preset?.url ?? preset?.defaultUrl ?? "");
     setCredential("");
+    setEmail("");
     setAuthType(presetAuth(preset));
     setAuthName("x-api-key");
   }
@@ -80,6 +82,8 @@ export function useSourceForm() {
     setAuthName,
     sourceHint,
     unreviewed,
+    email,
+    setEmail,
     start,
     startFromCatalog,
     close,
@@ -132,7 +136,7 @@ export function SourceFormView({
     <Trans>Verify and add</Trans>
   );
   return (
-    <div data-testid="integrations-source-form" className="max-w-xl space-y-6">
+    <div data-testid="integrations-source-form" className="max-h-full max-w-xl space-y-6 overflow-y-auto">
       {sourcePreset ? (
         <>
           <div className="flex items-start gap-4">
@@ -157,7 +161,7 @@ export function SourceFormView({
               <SectionHeading as="h2" variant="heading" className="truncate">
                 {sourcePreset.name}
               </SectionHeading>
-              {sourcePreset.url ? (
+              {sourcePreset.url && sourcePreset.id !== "arch3r-crm" ? (
                 <p className="truncate text-body text-muted-foreground">{sourcePreset.url}</p>
               ) : null}
             </div>
@@ -212,7 +216,7 @@ export function SourceFormView({
             ) : null}
             {unreviewed ? (
               <FieldDescription>
-                <Trans>Not reviewed by Rakazo. Only add it if you trust this address.</Trans>
+                <Trans>Not reviewed. Only add it if you trust this address.</Trans>
               </FieldDescription>
             ) : null}
           </Field>
@@ -246,10 +250,27 @@ export function SourceFormView({
             />
           </Field>
         ) : null}
+        {sourcePreset?.id === "arch3r-crm" ? (
+          <Field>
+            <FieldLabel htmlFor="source-email">
+              <Trans>ARCH3R email</Trans>
+            </FieldLabel>
+            <Input
+              id="source-email"
+              type="email"
+              autoComplete="username"
+              autoFocus
+              value={form.email}
+              onChange={(event) => form.setEmail(event.target.value)}
+            />
+          </Field>
+        ) : null}
         {authType === "bearer" || authType === "header" ? (
           <Field>
             <FieldLabel htmlFor="source-credential">
-              {sourcePreset?.credentialHelpUrl ? (
+              {sourcePreset?.id === "arch3r-crm" ? (
+                <Trans>ARCH3R password</Trans>
+              ) : sourcePreset?.credentialHelpUrl ? (
                 <Trans>Personal access token</Trans>
               ) : sourcePreset ? (
                 <Trans>Bearer token</Trans>

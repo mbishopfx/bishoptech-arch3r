@@ -14,6 +14,11 @@ const releaseScript = readFileSync(
 const expression = (inner: string) => `\${{ ${inner} }}`;
 
 describe("desktop release workflow", () => {
+  it("checks the configured macOS app path in every packaging verification", () => {
+    expect(workflow).not.toContain("mac-universal/ARCH3R AI.app");
+    expect(workflow.match(/mac-universal\/\$\{product_name\}\.app/g)).toHaveLength(3);
+    expect(workflow.match(/product_name="\$\(node -p .*productName.*\)"/g)).toHaveLength(3);
+  });
   it("cannot execute contributor pull-request code with release credentials", () => {
     expect(workflow).not.toMatch(/^\s*pull_request:/m);
     expect(workflow).toContain("permissions:\n  contents: read");
@@ -105,8 +110,9 @@ describe("desktop release workflow", () => {
 
   it("pins every platform update feed to the official GitHub owner and repo", () => {
     expect(workflow).toContain('grep -Fqx "provider: github"');
-    expect(workflow).toContain('grep -Fqx "owner: elie222"');
-    expect(workflow).toContain('grep -Fqx "repo: rakazo"');
+    expect(workflow).toContain('grep -Fqx "owner: mbishopfx"');
+    expect(workflow).toContain('grep -Fqx "repo: bishoptech-arch3r"');
+    expect(workflow).toContain("update feed must stay public");
     expect(workflow).toContain("Verify Linux update feed is pinned to the official GitHub channel");
     expect(workflow).toContain("Windows update config missing");
     expect(workflow).toContain("RELEASE_VERSION:");

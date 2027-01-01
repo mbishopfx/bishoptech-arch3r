@@ -45,6 +45,18 @@ export function organizationsRoutes(ctx: RouterContext) {
 
   function invite(userId: string, input: { organizationId: string; email: string }) {
     return runAsSystem("invite someone to an organization", async () => {
+      if (process.env.ARCH3R_MANAGED_INVITES === "1") {
+        const managed = await deps.prisma.userModelCredential.findFirst({
+          where: { userId, provider: "arch3r" },
+          select: { id: true },
+        });
+        if (!managed) {
+          throw new ORPCError("FORBIDDEN", {
+            message:
+              "Sign into your ARCH3R account under Models before inviting people. Without that managed account this install stays a solo account.",
+          });
+        }
+      }
       const invitation = await createOrganizationInvitation(deps.prisma, {
         organizationId: input.organizationId,
         userId: userId,

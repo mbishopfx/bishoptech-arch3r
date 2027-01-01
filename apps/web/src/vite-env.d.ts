@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_DEFAULT_UI_LOCALE?: string;
+  readonly VITE_ARCH3R_TEST_PUBLISHABLE_KEY?: string;
+  readonly VITE_ARCH3R_TEST_MODE?: string;
   /** Build id (`YYYYMMDDHHMMSS`) of a production build; empty on the dev server. */
   readonly RAKAZO_BUILD?: string;
 }

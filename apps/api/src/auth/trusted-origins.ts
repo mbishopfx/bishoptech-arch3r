@@ -46,6 +46,9 @@ export function createApiCors(env: OriginEnv): MiddlewareHandler {
   const middleware = cors({
     origin: (origin, c) => {
       if (isPublicPluginSubmissionPath(c.req.path)) return "*";
+      if (c.req.path === "/api/cloud/handoff" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+        return origin;
+      }
       if (!origin) return env.webOrigin;
       return isTrustedOrigin(origin, env) ? origin : "";
     },

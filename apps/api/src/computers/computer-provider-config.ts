@@ -356,6 +356,18 @@ export async function updateAccountComputerSettings(
   // and one without computers has none for an account's private computers to fall back on.
   // Going back to the default stays open, so an account can always remove its saved keys.
   if (input.provider === "default") return saveAccountConnection(deps, actor, () => null);
+  if (input.provider === "boxd") {
+    const managed = await deps.prisma.userModelCredential.findFirst({
+      where: { userId: actor.userId, provider: "arch3r" },
+      select: { id: true },
+    });
+    if (!managed) {
+      throw new ClientError(
+        "FORBIDDEN",
+        "Sign into ARCH3R under Models to use a virtual machine. This computer stays available without it.",
+      );
+    }
+  }
   await assertAccountCanChoose(deps);
   return saveAccountConnection(deps, actor, (previous) =>
     checkedSettings(deps, actor, input, previous, true),

@@ -25,7 +25,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { MoreHorizontal, X } from "lucide-react";
 import { useId, useState } from "react";
-import { useQueryUserId, useSave } from "../../lib/query/query";
+import { spaceQueries, useQueryUserId, useSave } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 import type { Organization } from "../../lib/spaces/organizations";
 import { organizationMembersQuery, organizationsQuery } from "../../lib/spaces/organizations";
@@ -52,6 +52,13 @@ export function OrganizationMembersSettings({
   const userId = useQueryUserId();
   const organizationId = organization.id;
   const query = useQuery(organizationMembersQuery(userId, organizationId));
+  const credentials = useQuery({
+    ...spaceQueries(userId ?? "", organization.defaultSpaceId).models.credentials.queryOptions(),
+    enabled: Boolean(userId),
+  }).data;
+  const managedAccount = credentials?.some(
+    (credential) => credential.provider === "arch3r" && credential.hasKey,
+  );
   // The organization list holds the member count, and its key prefixes this list's.
   const stale = [organizationsQuery(userId).queryKey];
   const [search, setSearch] = useState("");
@@ -142,7 +149,7 @@ export function OrganizationMembersSettings({
   return (
     <div className="space-y-6" data-testid="organization-members">
       <SettingsPageHeader title={t`Members`} onBack={onBack} />
-      {canManage ? (
+      {canManage && managedAccount ? (
         <form
           className="flex gap-2"
           onSubmit={(event) => {
@@ -187,6 +194,13 @@ export function OrganizationMembersSettings({
             <Trans>Invite</Trans>
           </Button>
         </form>
+      ) : canManage ? (
+        <p className="text-body text-muted-foreground">
+          <Trans>
+            This account is solo until you sign into ARCH3R under Models. Invites are included with
+            the managed ARCH3R service.
+          </Trans>
+        </p>
       ) : null}
       {invite.error ? (
         <p role="alert" className="-mt-4 text-body-sm text-destructive">

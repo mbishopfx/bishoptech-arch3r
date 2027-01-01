@@ -244,9 +244,9 @@ export function SpaceBrowserSyncSetting() {
             </DialogTitle>
             <DialogDescription>
               <Trans>
-                Paste this secret code in the Rakazo Browser Sync extension in Chrome. Nothing is
+                Paste this secret code in the ARCH3R AI Browser Sync extension in Chrome. Nothing is
                 uploaded until you choose sites in Chrome. Synced sessions are available only on
-                your personal Rakazo computers.
+                your personal ARCH3R computers.
               </Trans>
             </DialogDescription>
           </DialogHeader>

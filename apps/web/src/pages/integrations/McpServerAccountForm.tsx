@@ -71,6 +71,15 @@ export function McpServerAccountForm({
           <Trans>Add {server.name} account</Trans>
         </SectionHeading>
       </div>
+      {server.oauthAuthorizationServer?.includes("accounts.google.com") ||
+      server.endpoint?.includes(".googleapis.com") ? (
+        <p className="text-body text-muted-foreground">
+          <Trans>
+            Name this person's account, then sign in as them. Google asks which account to use, and
+            this connector keeps every account you add.
+          </Trans>
+        </p>
+      ) : null}
       <FieldGroup className="gap-4">
         <Field>
           <FieldLabel htmlFor="mcp-account-name">

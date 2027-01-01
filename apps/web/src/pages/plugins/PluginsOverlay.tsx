@@ -308,7 +308,7 @@ export function PluginsOverlay({
   }
 
   async function installSource() {
-    const { sourceKind, sourcePreset, sourceName, sourceUrl, credential, authType, authName } =
+    const { sourceKind, sourcePreset, sourceName, sourceUrl, credential, email, authType, authName } =
       sourceForm;
     if (!sourceKind) return;
     const name =
@@ -321,6 +321,24 @@ export function PluginsOverlay({
     const action = sourceAction.current;
     let savedForOauth = false;
     try {
+      if (sourcePreset?.id === "arch3r-crm") {
+        const { arch3rAccessToken } = await import("../model-settings/arch3r-sign-in");
+        const accessToken = await arch3rAccessToken(email.trim(), credential);
+        const link = await client.crm.connect({ accessToken });
+        await client.capabilities.install({
+          kind: "mcp",
+          name: "ARCH3R CRM",
+          source: link.source,
+          credential: link.credential,
+          config: { preset: "custom", auth: { type: "bearer" } },
+        });
+        sourceForm.setCredential("");
+        sourceForm.setEmail("");
+        sourceForm.setSourceKind(null);
+        setView("manage");
+        await refresh();
+        return;
+      }
       // OAuth is the MCP server itself signing in, so it is saved first and then authorized.
       if (sourceKind === "mcp" && authType === "oauth") {
         const server = await client.mcp.servers.create(customMcpServerInput(name, sourceUrl));

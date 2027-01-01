@@ -82,6 +82,7 @@ export function clampCatalogThinkingLevel(
 }
 
 export const POPULAR_MODEL_PROVIDER_IDS = [
+  "arch3r",
   "openai-codex",
   "anthropic",
   "openai",
@@ -99,6 +100,7 @@ export const MAIN_MODEL_PROVIDER_OPTIONS: ReadonlyArray<{
   /** Explicit API label when shown beside a subscription option for the same vendor. */
   apiLabel?: string;
 }> = [
+  { provider: "arch3r" },
   { provider: "openai-codex" },
   { provider: "anthropic", auth: "sign-in" },
   { provider: "openai", apiLabel: "OpenAI API" },

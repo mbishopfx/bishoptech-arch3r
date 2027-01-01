@@ -20,5 +20,11 @@ if (verify) {
   const config = JSON.parse(readFileSync(file, "utf8"));
   if (!config.build?.mac) throw new Error("Expected a desktop build configuration.");
   config.build.publish = [{ provider: "github", owner, repo }];
+  // Releases use the pinned remote descriptor; local packages may embed the archive instead.
+  if (Array.isArray(config.build.mac.extraResources)) {
+    config.build.mac.extraResources = config.build.mac.extraResources.filter(
+      (resource) => resource.from !== "build/server-bundle.tar.xz",
+    );
+  }
   writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
 }

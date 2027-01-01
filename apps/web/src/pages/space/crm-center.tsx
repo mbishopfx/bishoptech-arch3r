@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { CrmLead, CrmStage } from "@rakazo/contracts";
 import { CRM_STAGES } from "@rakazo/contracts";
 import { Button, cn } from "@rakazo/ui-web";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 const STAGE_LABEL: Record<CrmStage, string> = {
   new: "New",
@@ -14,15 +14,29 @@ const STAGE_LABEL: Record<CrmStage, string> = {
   lost: "Lost",
 };
 
-type View = "command" | "playground" | "pipeline" | "leads" | "outbound" | "inbox";
+type Section = "now" | "leads" | "workflow" | "channels" | "icps" | "enrichment" | "money" | "health" | "calls" | "notes";
+type Period = "today" | "week" | "month" | "quarter" | "ytd";
 
-type Play = {
-  lead: CrmLead;
-  score: number;
-  why: string;
-  play: string;
-  prompt: string;
-};
+const SECTIONS: Array<[Section, string]> = [
+  ["now", "Now"],
+  ["leads", "Leads"],
+  ["workflow", "Workflow"],
+  ["channels", "Channels"],
+  ["icps", "ICPs"],
+  ["enrichment", "Enrichment"],
+  ["money", "Money"],
+  ["health", "Health"],
+  ["calls", "Calls"],
+  ["notes", "Notes"],
+];
+
+const PERIODS: Array<[Period, string]> = [
+  ["today", "Today"],
+  ["week", "This week"],
+  ["month", "This month"],
+  ["quarter", "Quarter"],
+  ["ytd", "YTD"],
+];
 
 export function CrmCenter({
   leads,
@@ -40,525 +54,267 @@ export function CrmCenter({
   onStage: (id: string, stage: CrmStage) => void;
 }) {
   const { t } = useLingui();
-  const [view, setView] = useState<View>("command");
+  const [section, setSection] = useState<Section>("now");
+  const [period, setPeriod] = useState<Period>("week");
   const [goal, setGoal] = useState("");
-  const [goals, setGoals] = useState<string[]>([]);
-  const plays = rankPlays(leads);
-  const replied = leads.filter((lead) => lead.stage === "replied").length;
-  const meetings = leads.filter((lead) => lead.stage === "meeting").length;
-  const nav: Array<[View, string]> = [
-    ["command", "Command"],
-    ["playground", "Playground"],
-    ["pipeline", "Pipeline"],
-    ["leads", "Leads"],
-    ["outbound", "Outbound"],
-    ["inbox", "Inbox"],
-  ];
+  const active = leads.filter((lead) => lead.stage !== "lost");
+  const inWindow = active.filter((lead) => inPeriod(lead.updatedAt, period));
+  const responses = inWindow.filter((lead) => lead.stage === "replied");
+  const meetings = inWindow.filter((lead) => lead.stage === "meeting");
+  const sold = inWindow.filter((lead) => lead.stage === "won");
+  const touches = inWindow.filter((lead) => lead.stage === "outreach" || lead.stage === "replied" || lead.stage === "meeting");
+  const hot = active
+    .filter((lead) => lead.stage === "replied")
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+  const cold = active.filter((lead) => needsTouch(lead));
+  const callFirst = active.filter((lead) => (lead.stage === "new" || lead.stage === "qualified") && lead.phone);
+  const missingContact = active.filter((lead) => !lead.email || !lead.phone);
+  const withNotes = active.filter((lead) => lead.summary);
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <nav className="flex w-40 shrink-0 flex-col gap-1 border-e border-border p-3">
-        <p className="px-2 pb-2 text-body-sm text-muted-foreground">
-          <Trans>CRM</Trans>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <header className="border-b border-border px-5 py-4">
+        <p className="text-body-sm tracking-wide text-muted-foreground">ARCH3R AI MARKETING & MEDIA</p>
+        <h1 className="text-body-lg font-medium">
+          <Trans>Mission Control</Trans>
+        </h1>
+        <p className="text-body-sm text-muted-foreground">
+          <Trans>What the outbound bots and reps are doing.</Trans>
         </p>
-        {nav.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setView(id)}
-            className={cn(
-              "rounded-lg px-2 py-1.5 text-start text-body-sm",
-              view === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {label}
-            {id === "inbox" && replied > 0 ? ` ${replied}` : ""}
-          </button>
-        ))}
-      </nav>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-5 py-4">
-        {view === "command" ? (
-          <CommandView
-            leads={leads}
-            plays={plays}
-            replied={replied}
-            meetings={meetings}
-            pending={pending}
-            selectedId={selectedId}
-            onSelect={onSelect}
-            onAsk={onAsk}
-            goal={goal}
-            setGoal={setGoal}
-          />
-        ) : null}
-        {view === "playground" ? (
-          <Playground
-            goals={goals}
-            plays={plays}
-            pending={pending}
-            onAdd={(text) => setGoals([text, ...goals])}
-            onAsk={onAsk}
-          />
-        ) : null}
-        {view === "pipeline" ? (
-          <Pipeline leads={leads} selectedId={selectedId} onSelect={onSelect} onStage={onStage} />
-        ) : null}
-        {view === "leads" ? (
-          <LeadTable leads={leads} selectedId={selectedId} onSelect={onSelect} />
-        ) : null}
-        {view === "outbound" ? <Outbound leads={leads} /> : null}
-        {view === "inbox" ? (
-          <Inbox leads={leads.filter((lead) => lead.stage === "replied")} pending={pending} onSelect={onSelect} onAsk={onAsk} />
-        ) : null}
-        {view === "command" && plays.length === 0 ? null : null}
-      </div>
-    </div>
-  );
-}
-
-function CommandView({
-  leads,
-  plays,
-  replied,
-  meetings,
-  pending,
-  selectedId,
-  onSelect,
-  onAsk,
-  goal,
-  setGoal,
-}: {
-  leads: CrmLead[];
-  plays: Play[];
-  replied: number;
-  meetings: number;
-  pending: boolean;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  onAsk: (text: string) => void;
-  goal: string;
-  setGoal: (value: string) => void;
-}) {
-  const { t } = useLingui();
-  const groups = groupPlays(plays);
-  const tiles = [
-    { label: "Replies", value: replied },
-    { label: "Meetings", value: meetings },
-    { label: "First notes", value: leads.filter((lead) => (lead.stage === "new" && lead.email) || lead.stage === "qualified").length },
-    { label: "Need email", value: leads.filter((lead) => lead.stage === "new" && !lead.email).length },
-    { label: "Checking", value: leads.filter((lead) => lead.stage === "outreach").length },
-  ];
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="grid grid-cols-5 gap-2">
-        {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-border px-3 py-2">
-            <p className="text-body-lg font-medium tabular-nums">{tile.value}</p>
-            <p className="text-body-sm text-muted-foreground">{tile.label}</p>
-          </div>
-        ))}
-      </div>
-      {groups.length === 0 ? (
-        <p className="text-body text-muted-foreground">
-          <Trans>No plays yet. Import leads or move someone out of won and lost.</Trans>
-        </p>
-      ) : (
-        <div
-          className="grid min-h-0 flex-1 gap-3"
-          style={{ gridTemplateColumns: `repeat(${Math.min(groups.length, 3)}, minmax(0, 1fr))` }}
-        >
-          {groups.map((group) => (
-            <section key={group.play} className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border">
-              <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-                <div className="min-w-0">
-                  <p className="truncate text-body font-medium">
-                    {group.play}
-                    <span className="ms-2 text-muted-foreground">{group.plays.length}</span>
-                  </p>
-                  <p className="truncate text-body-sm text-muted-foreground">{group.why}</p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => onAsk(group.plays[0]?.prompt ?? "")}
-                >
-                  <Trans>Hand group</Trans>
-                </Button>
-              </header>
-              <div className={cn("min-h-0 flex-1 overflow-auto", groups.length === 1 && "grid grid-cols-3 content-start")}>
-                {group.plays.map((play) => (
-                  <button
-                    key={play.lead.id}
-                    type="button"
-                    onClick={() => onSelect(play.lead.id)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-3 border-b border-border/70 px-3 py-2 text-start",
-                      selectedId === play.lead.id && "bg-foreground/10",
-                    )}
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-body">{play.lead.name}</span>
-                      {play.lead.company ? (
-                        <span className="block truncate text-body-sm text-muted-foreground">{play.lead.company}</span>
-                      ) : null}
-                    </span>
-                    <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{play.score}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
+      </header>
+      <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
+        <div className="mb-4 flex flex-wrap gap-2">
+          {PERIODS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setPeriod(id)}
+              className={cn(
+                "rounded-full px-3 py-1 text-body-sm",
+                period === id ? "bg-foreground text-background" : "text-muted-foreground",
+              )}
+            >
+              {label}
+            </button>
           ))}
         </div>
-      )}
-      <form
-        className="flex items-center gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const text = goal.trim();
-          if (!text) return;
-          const names = plays.slice(0, 5).map((play) => play.lead.name).join(", ");
-          onAsk(
-            `${text} Use the CRM. Start with: ${names || "the current pipeline"}. Report sends, replies, and opt-outs with the CRM tools. Do not send from arch3raimarketingandmedia.com. Do not invent contact details.`,
-          );
-          setGoal("");
-        }}
-      >
-        <input
-          id="crm-goal"
-          value={goal}
-          onChange={(event) => setGoal(event.target.value)}
-          placeholder={t`Goal for the agents`}
-          className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-transparent px-3 text-body outline-none focus:border-foreground/30"
-        />
-        <Button type="submit" disabled={pending || !goal.trim()}>
-          {pending ? <Trans>Starting…</Trans> : <Trans>Start</Trans>}
-        </Button>
-      </form>
-    </div>
-  );
-}
-
-function Playground({
-  goals,
-  plays,
-  pending,
-  onAdd,
-  onAsk,
-}: {
-  goals: string[];
-  plays: Play[];
-  pending: boolean;
-  onAdd: (goal: string) => void;
-  onAsk: (text: string) => void;
-}) {
-  const { t } = useLingui();
-  const [draft, setDraft] = useState("");
-  return (
-    <div className="grid gap-4">
-      <h1 className="text-body-lg font-medium">
-        <Trans>Playground</Trans>
-      </h1>
-      <form
-        className="flex gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const text = draft.trim();
-          if (!text) return;
-          onAdd(text);
-          setDraft("");
-        }}
-      >
-        <input
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder={t`Add a goal`}
-          className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-transparent px-3 text-body outline-none"
-        />
-        <Button type="submit" disabled={!draft.trim()}>
-          <Trans>Add</Trans>
-        </Button>
-      </form>
-      {goals.length === 0 ? (
-        <p className="text-body text-muted-foreground">
-          <Trans>No goals yet. Add one, then hand it to the agents with the leads already ranked.</Trans>
-        </p>
-      ) : (
-        goals.map((goal) => (
-          <article key={goal} className="grid gap-2 rounded-2xl border border-border p-4">
-            <p className="text-body font-medium">{goal}</p>
-            <p className="text-body-sm text-muted-foreground">
-              <Trans>Agents idle until you hand them this goal.</Trans>
-              {plays[0] ? ` First lead: ${plays[0].lead.name}.` : ""}
-            </p>
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() =>
-                  onAsk(
-                    `${goal} Work the CRM plays in order. First: ${plays[0]?.lead.name ?? "the pipeline"}. Draft, do not send, and record the result in the CRM.`,
-                  )
-                }
-              >
-                <Trans>Hand to ARCH3R</Trans>
-              </Button>
-            </div>
-          </article>
-        ))
-      )}
-    </div>
-  );
-}
-
-function Pipeline({
-  leads,
-  selectedId,
-  onSelect,
-  onStage,
-}: {
-  leads: CrmLead[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  onStage: (id: string, stage: CrmStage) => void;
-}) {
-  return (
-    <div className="flex gap-3 overflow-x-auto pb-2">
-      {CRM_STAGES.map((stage, index) => {
-        const next = CRM_STAGES[index + 1];
-        return (
-          <section key={stage} className="w-56 shrink-0">
-            <h2 className="mb-2 text-body-sm text-muted-foreground">
-              {STAGE_LABEL[stage]} {leads.filter((lead) => lead.stage === stage).length}
-            </h2>
-            <div className="grid gap-2">
-              {leads
-                .filter((lead) => lead.stage === stage)
-                .map((lead) => (
-                  <article
-                    key={lead.id}
-                    className={cn(
-                      "rounded-xl border p-3",
-                      selectedId === lead.id ? "border-foreground" : "border-border",
-                    )}
-                  >
-                    <button type="button" className="text-start" onClick={() => onSelect(lead.id)}>
-                      <p className="text-body font-medium">{lead.name}</p>
-                      <p className="text-body-sm text-muted-foreground">{lead.company}</p>
-                    </button>
-                    {next ? (
-                      <button
-                        type="button"
-                        className="mt-2 text-body-sm text-muted-foreground hover:text-foreground"
-                        onClick={() => onStage(lead.id, next)}
-                      >
-                        <Trans>Move to</Trans> {STAGE_LABEL[next]}
-                      </button>
-                    ) : null}
-                  </article>
-                ))}
-            </div>
-          </section>
-        );
-      })}
-    </div>
-  );
-}
-
-function LeadTable({
-  leads,
-  selectedId,
-  onSelect,
-}: {
-  leads: CrmLead[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <div className="grid gap-2">
-      <h1 className="text-body-lg font-medium">
-        <Trans>Leads</Trans>
-      </h1>
-      {leads.map((lead) => {
-        const play = scoreLead(lead);
-        return (
-          <button
-            key={lead.id}
-            type="button"
-            onClick={() => onSelect(lead.id)}
-            className={cn(
-              "flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-start",
-              selectedId === lead.id ? "border-foreground" : "border-border",
-            )}
-          >
-            <span>
-              <span className="block text-body font-medium">{lead.name}</span>
-              <span className="text-body-sm text-muted-foreground">
-                {[lead.company, play?.why].filter(Boolean).join(" · ")}
-              </span>
-            </span>
-            <span className="text-body-sm text-muted-foreground">
-              {play ? play.score : "—"} · {STAGE_LABEL[lead.stage]}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function Outbound({ leads }: { leads: CrmLead[] }) {
-  const sent = leads.filter((lead) => lead.stage === "outreach" || lead.stage === "replied" || lead.stage === "meeting").length;
-  return (
-    <div className="grid gap-4">
-      <h1 className="text-body-lg font-medium">
-        <Trans>Outbound</Trans>
-      </h1>
-      <p className="text-body text-muted-foreground">
-        <Trans>
-          Mail only goes from arch3rtech.com, arch3rtechnologies.com, and arch3rtechnology.com. The main domain stays blocked.
-        </Trans>
-      </p>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Stat label="In outreach" value={String(sent)} />
-        <Stat label="Replied" value={String(leads.filter((lead) => lead.stage === "replied").length)} />
-        <Stat label="Meetings" value={String(leads.filter((lead) => lead.stage === "meeting").length)} />
-      </div>
-      <p className="text-body-sm text-muted-foreground">
-        <Trans>Sends, opens, and bounces show here after an agent reports them. None are recorded yet if this list only has stages.</Trans>
-      </p>
-    </div>
-  );
-}
-
-function Inbox({
-  leads,
-  pending,
-  onSelect,
-  onAsk,
-}: {
-  leads: CrmLead[];
-  pending: boolean;
-  onSelect: (id: string) => void;
-  onAsk: (text: string) => void;
-}) {
-  return (
-    <div className="grid gap-3">
-      <h1 className="text-body-lg font-medium">
-        <Trans>Inbox</Trans>
-      </h1>
-      {leads.length === 0 ? (
-        <p className="text-body text-muted-foreground">
-          <Trans>No replies yet. When a lead is marked Replied, it waits here.</Trans>
-        </p>
-      ) : (
-        leads.map((lead) => (
-          <article key={lead.id} className="grid gap-2 rounded-2xl border border-border p-4">
-            <button type="button" className="text-start" onClick={() => onSelect(lead.id)}>
-              <p className="text-body font-medium">{lead.name}</p>
-              <p className="text-body-sm text-muted-foreground">{lead.company}</p>
-            </button>
-            <Button
+        <div className="mb-4 grid gap-2 sm:grid-cols-4">
+          <Metric label={t`Touches`} value={touches.length} note={t`People already in outreach. Channel split waits on a reported send.`} />
+          <Metric label={t`Responses`} value={responses.length} note={t`Leads marked Replied.`} />
+          <Metric label={t`Appointments set`} value={meetings.length} note={t`Leads marked Meeting.`} />
+          <Metric label={t`Sold`} value={sold.length} note={t`Leads marked Won.`} />
+        </div>
+        <nav className="mb-4 flex flex-wrap gap-1 border-b border-border">
+          {SECTIONS.map(([id, label]) => (
+            <button
+              key={id}
               type="button"
-              variant="outline"
-              disabled={pending}
-              onClick={() =>
-                onAsk(
-                  `Lead ${lead.id}, ${lead.name}. They replied. Draft the next email. Do not send it. If they opted out, suppress them.`,
-                )
-              }
+              onClick={() => setSection(id)}
+              className={cn(
+                "px-3 py-2 text-body-sm",
+                section === id ? "border-b-2 border-destructive text-foreground" : "text-muted-foreground",
+              )}
             >
-              <Trans>Draft the reply</Trans>
-            </Button>
-          </article>
-        ))
-      )}
+              {label}
+            </button>
+          ))}
+        </nav>
+        {section === "now" ? (
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Panel title={t`Needs a touch`} note={t`Replied, booked, or in outreach with no update in 3 days.`}>
+              <LeadRows leads={cold} selectedId={selectedId} onSelect={onSelect} empty={t`Nothing is going cold.`} />
+            </Panel>
+            <Panel title={t`Call first`} note={t`New or qualified leads with a phone number.`}>
+              <p className="text-body-lg font-medium tabular-nums">{callFirst.length}</p>
+              <LeadRows leads={callFirst.slice(0, 8)} selectedId={selectedId} onSelect={onSelect} empty={t`No one is ready to call.`} />
+            </Panel>
+            <Panel title={t`Replies that need a person`} note={t`Newest reply first. A person still has to answer.`}>
+              <LeadRows leads={hot} selectedId={selectedId} onSelect={onSelect} empty={t`No replies waiting.`} age />
+            </Panel>
+            <Panel title={t`Who can act`} note={t`No bot run is recorded yet. Hand a lead to ARCH3R and it drafts. It does not send.`}>
+              <form
+                className="flex gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const text = goal.trim();
+                  if (!text) return;
+                  const first = hot[0]?.name ?? cold[0]?.name ?? callFirst[0]?.name ?? "the pipeline";
+                  onAsk(`${text} Start with ${first}. Draft only. Record the result in the CRM. Do not send from the main domain.`);
+                  setGoal("");
+                }}
+              >
+                <input
+                  value={goal}
+                  onChange={(event) => setGoal(event.target.value)}
+                  placeholder={t`What should the agents do?`}
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-transparent px-3 text-body outline-none"
+                />
+                <Button type="submit" disabled={pending || !goal.trim()}>
+                  {pending ? <Trans>Starting…</Trans> : <Trans>Hand off</Trans>}
+                </Button>
+              </form>
+            </Panel>
+          </div>
+        ) : null}
+        {section === "leads" ? <LeadRows leads={active} selectedId={selectedId} onSelect={onSelect} empty={t`No leads yet.`} /> : null}
+        {section === "workflow" ? (
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {CRM_STAGES.map((stage, index) => {
+              const next = CRM_STAGES[index + 1];
+              const column = leads.filter((lead) => lead.stage === stage);
+              return (
+                <section key={stage} className="w-52 shrink-0">
+                  <h2 className="mb-2 text-body-sm text-muted-foreground">
+                    {STAGE_LABEL[stage]} {column.length}
+                  </h2>
+                  <div className="grid gap-2">
+                    {column.map((lead) => (
+                      <article key={lead.id} className="rounded-xl border border-border p-3">
+                        <button type="button" className="text-start" onClick={() => onSelect(lead.id)}>
+                          <p className="text-body">{lead.name}</p>
+                          {lead.company ? <p className="text-body-sm text-muted-foreground">{lead.company}</p> : null}
+                        </button>
+                        {next ? (
+                          <button type="button" className="mt-2 text-body-sm text-muted-foreground" onClick={() => onStage(lead.id, next)}>
+                            <Trans>Move to</Trans> {STAGE_LABEL[next]}
+                          </button>
+                        ) : null}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : null}
+        {section === "channels" ? (
+          <div className="grid gap-2 sm:grid-cols-5">
+            {["Call", "Text", "Email", "LinkedIn", "Instagram"].map((channel) => (
+              <Metric key={channel} label={channel} value={0} note={t`A bot reports this channel. Voicemail counts as Call.`} />
+            ))}
+          </div>
+        ) : null}
+        {section === "icps" ? (
+          <Panel title={t`ICPs`} note={t`A bot owns one niche. Tags on a lead are the niche until a formal ICP list is saved.`}>
+            <LeadRows leads={active.filter((lead) => lead.tags.length > 0)} selectedId={selectedId} onSelect={onSelect} empty={t`No lead has a niche tag yet.`} />
+          </Panel>
+        ) : null}
+        {section === "enrichment" ? (
+          <Panel title={t`Enrichment`} note={t`Leads missing an email or a phone. A bot fills these. It does not invent them.`}>
+            <p className="text-body-lg font-medium tabular-nums">{missingContact.length}</p>
+            <LeadRows leads={missingContact} selectedId={selectedId} onSelect={onSelect} empty={t`Every lead has an email and a phone.`} />
+          </Panel>
+        ) : null}
+        {section === "money" ? (
+          <Panel title={t`Clients sold`} note={t`Won leads in the selected period. Yearly targets are set by the account, not guessed here.`}>
+            <p className="text-body-lg font-medium tabular-nums">{sold.length}</p>
+          </Panel>
+        ) : null}
+        {section === "health" ? (
+          <Panel title={t`Checks`} note={t`A check is stale when the lead has had no update in 3 days.`}>
+            <p className="text-body"><Trans>Going cold</Trans> {cold.length}</p>
+            <p className="text-body"><Trans>Waiting on a person</Trans> {hot.length}</p>
+            <p className="text-body"><Trans>Missing contact data</Trans> {missingContact.length}</p>
+          </Panel>
+        ) : null}
+        {section === "calls" ? (
+          <Panel title={t`Call list`} note={t`Fit leads with a phone number, ready for a person or a call bot.`}>
+            <LeadRows leads={callFirst} selectedId={selectedId} onSelect={onSelect} empty={t`No one is ready to call.`} />
+          </Panel>
+        ) : null}
+        {section === "notes" ? (
+          <Panel title={t`Notes`} note={t`What a person or a bot already wrote on the lead.`}>
+            <LeadRows leads={withNotes} selectedId={selectedId} onSelect={onSelect} empty={t`No notes yet.`} />
+          </Panel>
+        ) : null}
+      </div>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, note }: { label: string; value: number; note: string }) {
   return (
-    <div className="rounded-2xl border border-border p-4">
+    <div className="rounded-2xl border border-border px-4 py-3">
       <p className="text-body-sm text-muted-foreground">{label}</p>
-      <p className="text-body-lg font-medium">{value}</p>
+      <p className="text-body-lg font-medium tabular-nums">{value}</p>
+      <p className="text-body-sm text-muted-foreground">{note}</p>
     </div>
   );
 }
 
-function groupPlays(plays: Play[]) {
-  const order = ["Answer the reply", "Prep the meeting", "Draft the first note", "Find a way to reach them", "Check for a reply"];
-  const buckets = new Map<string, Play[]>();
-  for (const play of plays) {
-    const list = buckets.get(play.play) ?? [];
-    list.push(play);
-    buckets.set(play.play, list);
-  }
-  const why: Record<string, string> = {
-    "Answer the reply": "They already wrote back.",
-    "Prep the meeting": "A meeting is the current stage.",
-    "Draft the first note": "Email is on file. Not contacted yet.",
-    "Find a way to reach them": "No email on file.",
-    "Check for a reply": "Already in outreach.",
-  };
-  return [...buckets.entries()]
-    .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
-    .map(([play, items]) => ({ play, plays: items, why: why[play] ?? "" }));
+function Panel({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-border p-4">
+      <h2 className="text-body font-medium">{title}</h2>
+      <p className="mb-3 text-body-sm text-muted-foreground">{note}</p>
+      <div className="grid gap-2">{children}</div>
+    </section>
+  );
 }
 
-function rankPlays(leads: CrmLead[]) {
-  return leads
-    .map(scoreLead)
-    .filter((play): play is Play => play !== null)
-    .sort((a, b) => b.score - a.score);
+function LeadRows({
+  leads,
+  selectedId,
+  onSelect,
+  empty,
+  age,
+}: {
+  leads: CrmLead[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  empty: string;
+  age?: boolean;
+}) {
+  if (leads.length === 0) return <p className="text-body-sm text-muted-foreground">{empty}</p>;
+  return (
+    <div className="grid gap-1">
+      {leads.map((lead) => (
+        <button
+          key={lead.id}
+          type="button"
+          onClick={() => onSelect(lead.id)}
+          className={cn(
+            "flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-start",
+            selectedId === lead.id && "bg-foreground/10",
+          )}
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-body">{lead.company ? lead.company : lead.name}</span>
+            <span className="block truncate text-body-sm text-muted-foreground">
+              {STAGE_LABEL[lead.stage]}
+              {lead.company ? ` · ${lead.name}` : ""}
+            </span>
+          </span>
+          {age ? <span className="shrink-0 text-body-sm text-muted-foreground">{ageLabel(lead.updatedAt)}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-function scoreLead(lead: CrmLead): Play | null {
-  if (lead.stage === "won" || lead.stage === "lost") return null;
-  const company = lead.company ? `${lead.company}` : "No company yet";
-  const reach = lead.email ? "email on file" : "no email yet";
-  if (lead.stage === "replied") {
-    return {
-      lead,
-      score: 90,
-      why: `${company}. Stage is Replied, and ${reach}.`,
-      play: "Answer the reply",
-      prompt: `Lead ${lead.id}. They replied. Draft the next message. Do not send it.`,
-    };
-  }
-  if (lead.stage === "meeting") {
-    return {
-      lead,
-      score: 80,
-      why: `${company}. A meeting is the current stage.`,
-      play: "Prep the meeting",
-      prompt: `Lead ${lead.id}. Prepare the meeting briefing from the CRM record. Do not invent facts.`,
-    };
-  }
-  if (lead.stage === "qualified" || (lead.stage === "new" && lead.email)) {
-    return {
-      lead,
-      score: lead.stage === "qualified" ? 70 : 60,
-      why: `${company}. ${reach}. Not contacted yet.`,
-      play: "Draft the first note",
-      prompt: `Lead ${lead.id}. Draft a first email from a lookalike domain. Do not send it.`,
-    };
-  }
-  if (lead.stage === "new") {
-    return {
-      lead,
-      score: 40,
-      why: `${company}. ${reach}.`,
-      play: "Find a way to reach them",
-      prompt: `Lead ${lead.id}. Find a current email and save it. Do not invent one.`,
-    };
-  }
-  return {
-    lead,
-    score: 50,
-    why: `${company}. Already in outreach. ${reach}.`,
-    play: "Check for a reply",
-    prompt: `Lead ${lead.id}. Check whether they answered. Update the stage. Suppress them if they opted out.`,
-  };
+function inPeriod(iso: string, period: Period, now = new Date()) {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return false;
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  if (period === "today") return time >= start.getTime();
+  if (period === "week") return time >= start.getTime() - 6 * 86_400_000;
+  if (period === "month") return time >= start.getTime() - 29 * 86_400_000;
+  if (period === "quarter") return time >= start.getTime() - 89 * 86_400_000;
+  return new Date(time).getFullYear() === start.getFullYear();
+}
+
+function needsTouch(lead: CrmLead, now = Date.now()) {
+  if (lead.stage !== "replied" && lead.stage !== "meeting" && lead.stage !== "outreach") return false;
+  const time = Date.parse(lead.updatedAt);
+  return !Number.isNaN(time) && now - time > 3 * 86_400_000;
+}
+
+function ageLabel(iso: string) {
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
+  if (Number.isNaN(minutes)) return "";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours}h`;
+  return `${Math.round(hours / 24)}d`;
 }

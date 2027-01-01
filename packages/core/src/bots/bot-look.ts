@@ -1,5 +1,11 @@
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { BOT_COLORS, parseBotAvatarValue, parseWardrobe, wardrobeValue } from "@rakazo/contracts";
+import {
+  BOT_COLORS,
+  isBotAvatarValue,
+  parseBotAvatarValue,
+  parseWardrobe,
+  wardrobeValue,
+} from "@rakazo/contracts";
 import {
   ORGANIC_AVATAR_HEART_FAMILY,
   ORGANIC_AVATAR_LOOKS,
@@ -115,7 +121,11 @@ export function newBotLookInput(
   // Only Original supports studio shapes, so a shape picked before the set was known is dropped.
   if (avatarSet !== "organic")
     return {
-      color: parseWardrobe(look.color) ? look.color : botLookState(look.color).color,
+      color:
+        parseWardrobe(look.color) ||
+        (parseBotAvatarValue(look.color).kind === "image" && isBotAvatarValue(look.color))
+          ? look.color
+          : botLookState(look.color).color,
       id: look.id,
     };
   // A studio shape replaces the organic body, so the family would mean nothing.

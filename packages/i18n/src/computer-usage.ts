@@ -26,8 +26,8 @@ export function computerUpdateTitle(update: ComputerUpdate) {
   if (computerUpdateNeedsAttention(update))
     return action === "recover" ? t`Recovery failed` : t`Update failed`;
   if (action === "recover")
-    return mode === "team" ? t`Recovering Team Computer` : t`Recovering ${name}’s Computer`;
-  return mode === "team" ? t`Updating Team Computer` : t`Updating ${name}’s Computer`;
+    return mode === "team" ? t`Recovering ARCH3R Team Computer` : t`Recovering ${name}’s Computer`;
+  return mode === "team" ? t`Updating ARCH3R Team Computer` : t`Updating ${name}’s Computer`;
 }
 
 export function computerRecoveryMessage(update: ComputerUpdate) {
@@ -68,13 +68,13 @@ export function computerSizeLabel(size: ComputerSize): string {
 /** A Space's Team Computer, or a private computer by the bot it belongs to. */
 export function computerName(computer: { scope: "team" | "dedicated"; botName: string | null }) {
   return computer.scope === "team"
-    ? i18n._({ id: "ZrvL3B", message: "Team Computer" })
+    ? i18n._({ id: "ZrvL3B", message: "ARCH3R Team Computer" })
     : (computer.botName ?? i18n._({ id: "vNFOXs", message: "Private Computer" }));
 }
 
 /** The computer a bot works on: its own, or the Space's Team Computer. */
 export function computerLabel(mode: ComputerMode | undefined, name: string) {
-  return mode === "dedicated" ? t`${name}’s computer` : t`Team Computer`;
+  return mode === "dedicated" ? t`${name}’s computer` : t`ARCH3R Team Computer`;
 }
 
 type UsageRead = {

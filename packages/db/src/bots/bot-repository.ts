@@ -962,7 +962,8 @@ export function createRepos(
         include: { computer: true },
       });
       if (!bot?.computer) throw new IsolationError();
-      const kind = bot.computer.kind;
+      const boxd = process.env.BOXD_API_KEY?.trim();
+      const kind = mode === "dedicated" && boxd ? "boxd" : bot.computer.kind;
       // Keep ensure + bot link in one transaction so a capped quota lock covers
       // both steps (a computer row alone does not count until a live bot refs it).
       // A private computer stays with the bot's creator, whoever in the space changes the mode;
@@ -979,6 +980,17 @@ export function createRepos(
             botId,
             kind,
           });
+          const dedicated =
+            mode === "dedicated" && kind === "boxd" && computer.kind !== "boxd"
+              ? await ensureComputerRecord(tx, {
+                  mode,
+                  spaceId: actor.spaceId,
+                  userId: bot.userId,
+                  botId,
+                  kind,
+                  scopeKey: `bot:${botId}:boxd`,
+                })
+              : computer;
           const locked = await assertCanChangeLockedBot(tx, actor, botId);
           if (mode === "team" && botAccessOf(locked) === "selected") {
             throw new ClientError(
@@ -988,7 +1000,7 @@ export function createRepos(
           }
           return tx.bot.update({
             where: { id: botId },
-            data: { computerId: computer.id },
+            data: { computerId: dedicated.id },
             include: { thread: { include: { reads: readStateFor(actor.userId) } }, computer: true },
           });
         }),

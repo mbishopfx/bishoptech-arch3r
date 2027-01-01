@@ -8,7 +8,6 @@ import {
   existingBotsForSpace,
   newBotLookInput,
   newBotPreviewIdentity,
-  ORGANIC_PREVIEW_IDENTITIES,
 } from "@rakazo/core";
 import {
   BotAvatar,
@@ -63,6 +62,8 @@ export function CreateBotDialog({
   const spaceSelectId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
+  const [avatarLoading, setAvatarLoading] = useState(false);
+  const avatarLoadingRef = useRef(false);
   const [spaceId, setSpaceId] = useState(() => chooseSpaceId(null, spaces, currentSpaceId));
   useEffect(() => {
     if (spaces.length === 0) return;
@@ -74,6 +75,10 @@ export function CreateBotDialog({
     !spaceId || spaceId === currentSpaceId ? bots : undefined,
   );
   const { look, pickLook } = useNewBotLook(spaceId, targetBots);
+  useEffect(() => {
+    avatarLoadingRef.current = false;
+    setAvatarLoading(false);
+  }, [look.color]);
   const identity = newBotPreviewIdentity(avatarSet, look);
   const appearance = newBotLookInput(avatarSet, look);
   // Creating the bot closes this dialog, so a success keeps it held.
@@ -84,7 +89,7 @@ export function CreateBotDialog({
   const { botsLocked } = useMemberLimits(spaceId);
 
   function create() {
-    if (!trimmed || submitting || botsLocked) return;
+    if (!trimmed || submitting || botsLocked || avatarLoadingRef.current) return;
     save.run({
       name: trimmed,
       ...appearance,
@@ -166,16 +171,20 @@ export function CreateBotDialog({
             <BotLookPicker
               value={appearance.color}
               identity={identity}
-              organicIdentities={ORGANIC_PREVIEW_IDENTITIES}
+              arrowsOnly
               avatarSet={avatarSet}
               onChange={pickLook}
+              onPendingChange={(pending) => {
+                avatarLoadingRef.current = pending;
+                setAvatarLoading(pending);
+              }}
             />
           </fieldset>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={submitting} onClick={onCancel}>
               <Trans>Cancel</Trans>
             </Button>
-            <Button type="submit" disabled={!trimmed || submitting || botsLocked}>
+            <Button type="submit" disabled={!trimmed || submitting || botsLocked || avatarLoading}>
               <Trans>Create</Trans>
             </Button>
           </DialogFooter>

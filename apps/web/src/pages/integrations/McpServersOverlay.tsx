@@ -77,6 +77,13 @@ function oauthActionLabel(server: McpServer, pending: boolean): string {
   return server.oauthStatus === "none" ? t`Connect OAuth` : t`Reconnect OAuth`;
 }
 
+function isGoogleConnector(server: Pick<McpServer, "endpoint" | "oauthAuthorizationServer">) {
+  return (
+    server.oauthAuthorizationServer?.includes("accounts.google.com") === true ||
+    server.endpoint?.includes(".googleapis.com") === true
+  );
+}
+
 /** Older APIs leave it out, and every server they list is the member's own. */
 function manageable(server: McpServer): boolean {
   return server.manageable !== false;
@@ -344,9 +351,15 @@ export function McpServersOverlay({
     clearError();
     setSaving(true);
     try {
-      await rpc.mcp.servers.addAccount(mcpServerAccountInput(server.id, draft, server));
+      const created = await rpc.mcp.servers.addAccount(mcpServerAccountInput(server.id, draft, server));
       await refresh();
       resetForm();
+      // A Google connector signs the new person in immediately and asks which Google account.
+      if (isGoogleConnector(server)) {
+        setSaving(false);
+        await connectOAuth(created);
+        return;
+      }
     } catch (err) {
       setError(errorDetails(err, t`Could not add account`));
     } finally {
@@ -564,6 +577,17 @@ export function McpServersOverlay({
                 onClick={() => void connectOAuth(server)}
               >
                 {oauthActionLabel(server, pending)}
+              </Button>
+            ) : null}
+            {mcpServerTakesAccounts(server, actingSpaceId) && isGoogleConnector(server) ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={pending}
+                onClick={() => startAddingAccount(server)}
+              >
+                <Trans>Add account</Trans>
               </Button>
             ) : null}
             {shared ? spacePicker(shared) : null}

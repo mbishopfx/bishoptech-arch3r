@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { parseWardrobe } from "@rakazo/contracts";
+import { BotAvatarValueSchema, parseWardrobe } from "@rakazo/contracts";
 import {
   botLookState,
   botLookWithColor,
@@ -25,6 +25,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  toast,
 } from "@rakazo/ui-web";
 import { BotShapePreview } from "@rakazo/ui-web/components/ui/bot-shape-preview";
 import { Button } from "@rakazo/ui-web/components/ui/button";
@@ -34,6 +35,26 @@ import { useEffect, useRef, useState } from "react";
 import { AvatarDownloadMenu } from "./avatar-download-menu";
 import { AvatarPackPicker, CustomAvatarAction } from "./avatar-pack-picker";
 import { createAvatarUpload } from "./avatar-upload";
+
+const ARCH3R_ARROWS = [
+  "plain-red",
+  "outline-red",
+  "classic-wood",
+  "monoline-red",
+  "glossy-chrome",
+  "red-glass",
+  "neon-red",
+  "carbon-fiber",
+  "flame-trail",
+  "broadhead-hunter",
+  "crossed-arrows",
+  "bullseye-hit",
+  "pixel-8bit",
+  "low-poly",
+  "lightning",
+].map(
+  (name, index) => `/arch3r-avatars/arrow-${String(index + 1).padStart(2, "0")}-${name}-256.png`,
+);
 
 /**
  * The shape grid and color row for a bot's look. With `organicIdentities`, the grid also offers
@@ -45,18 +66,64 @@ export function BotLookPicker({
   identity,
   organicIdentities,
   avatarSet = "organic",
+  arrowsOnly = false,
   onAvatarSetChange,
+  onPendingChange,
   onGenerate,
-  onChange,
+  onChange: publishChange,
 }: {
   value: string;
   identity?: string;
   organicIdentities?: readonly string[];
   avatarSet?: BotAvatarSet;
+  arrowsOnly?: boolean;
   onGenerate?: () => void;
   onAvatarSetChange?: (set: BotAvatarSet, value: string) => void;
+  onPendingChange?: (pending: boolean) => void;
   onChange: (value: string, identity?: string) => void;
 }) {
+  const selection = useRef(0);
+  const [selectedArrow, setSelectedArrow] = useState<{ url: string; value: string }>();
+  useEffect(
+    () => () => {
+      selection.current += 1;
+    },
+    [value],
+  );
+  function onChange(next: string, nextIdentity?: string) {
+    selection.current += 1;
+    onPendingChange?.(false);
+    publishChange(next, nextIdentity);
+  }
+  async function selectArrow(url: string) {
+    const request = ++selection.current;
+    onPendingChange?.(true);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Avatar unavailable");
+      const blob = await response.blob();
+      if (blob.type !== "image/png" || blob.size > 149983) throw new Error("Invalid avatar");
+      const result = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          typeof reader.result === "string" ? resolve(reader.result) : reject();
+        reader.onerror = () => reject();
+        reader.readAsDataURL(blob);
+      });
+      if (
+        !BotAvatarValueSchema.safeParse(result).success ||
+        !result.startsWith("data:image/png;base64,")
+      )
+        throw new Error("Invalid avatar");
+      if (request !== selection.current) return;
+      setSelectedArrow({ url, value: result });
+      publishChange(result);
+    } catch {
+      if (request === selection.current) toast.error(t`Could not load avatar`);
+    } finally {
+      if (request === selection.current) onPendingChange?.(false);
+    }
+  }
   const {
     photo,
     shapeIndex,
@@ -68,16 +135,17 @@ export function BotLookPicker({
 
   return (
     <div className="space-y-4">
-      {/* Only one bot's own editor overrides the account's set; a new bot takes the default. */}
-      {onAvatarSetChange ? (
+      {arrowsOnly ? null : onAvatarSetChange ? (
         <div className="flex items-center justify-between text-label">
           <Trans>Icon set</Trans>
           <AvatarPackPicker
             label={t`Icon set`}
             value={avatarSet}
-            onChange={(next) =>
-              onAvatarSetChange(next, parseWardrobe(value) ? value : defaultBotAvatarValue(value))
-            }
+            onChange={(next) => {
+              selection.current += 1;
+              onPendingChange?.(false);
+              onAvatarSetChange(next, parseWardrobe(value) ? value : defaultBotAvatarValue(value));
+            }}
           >
             {onGenerate ? (
               <CustomAvatarAction onClick={onGenerate}>
@@ -87,7 +155,8 @@ export function BotLookPicker({
           </AvatarPackPicker>
         </div>
       ) : null}
-      {avatarSet === "organic" ? (
+
+      {arrowsOnly ? null : avatarSet === "organic" ? (
         <div>
           {organicIdentities ? null : (
             <div className="mb-2 text-caption text-muted-foreground">
@@ -134,6 +203,7 @@ export function BotLookPicker({
         </div>
       ) : null}
 
+      {arrowsOnly ? null : (
       <div>
         {organicIdentities ? null : (
           <div className="mb-2 text-caption text-muted-foreground">
@@ -161,7 +231,8 @@ export function BotLookPicker({
           })}
         </div>
       </div>
-      {wardrobe.length > 0 ? (
+      )}
+      {arrowsOnly || wardrobe.length === 0 ? null : (
         <Disclosure
           defaultOpen={!organicIdentities}
           summary={wardrobeSummary}
@@ -196,7 +267,49 @@ export function BotLookPicker({
             </div>
           ))}
         </Disclosure>
-      ) : null}
+      )}
+      {arrowsOnly ? (
+        <div>
+          <div className="mb-2 text-caption text-muted-foreground">
+            <Trans>ARCH3R arrows</Trans>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {ARCH3R_ARROWS.map((url, index) => (
+              <button
+                key={url}
+                type="button"
+                aria-label={t`ARCH3R arrow ${index + 1}`}
+                aria-pressed={selectedArrow?.url === url && selectedArrow.value === value}
+                className="grid aspect-square place-items-center rounded-lg bg-secondary/50 hover:bg-accent aria-pressed:ring-1 aria-pressed:ring-foreground"
+                onClick={() => void selectArrow(url)}
+              >
+                <img src={url} alt="" width={48} height={48} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+      <Disclosure
+        summary={t`ARCH3R arrows`}
+        summaryClassName="text-caption text-muted-foreground"
+        contentClassName="mt-3"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          {ARCH3R_ARROWS.map((url, index) => (
+            <button
+              key={url}
+              type="button"
+              aria-label={t`ARCH3R arrow ${index + 1}`}
+              aria-pressed={selectedArrow?.url === url && selectedArrow.value === value}
+              className="grid aspect-square place-items-center rounded-lg bg-secondary/50 hover:bg-accent aria-pressed:ring-1 aria-pressed:ring-foreground"
+              onClick={() => void selectArrow(url)}
+            >
+              <img src={url} alt="" width={48} height={48} />
+            </button>
+          ))}
+        </div>
+      </Disclosure>
+      )}
     </div>
   );
 }
@@ -228,13 +341,17 @@ export function AvatarStudioPopover({
   const [open, setDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"bot" | "upload">("bot");
   const [dragOver, setDragOver] = useState(false);
+  const [pickerKey, setPickerKey] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [upload] = useState(createAvatarUpload);
   useEffect(() => upload.cancel, [upload]);
 
   function setOpen(next: boolean) {
-    if (!next) upload.cancel();
+    if (!next) {
+      upload.cancel();
+      setPickerKey((key) => key + 1);
+    }
     setDialogOpen(next);
   }
 
@@ -245,6 +362,7 @@ export function AvatarStudioPopover({
 
   function restoreDefaultAvatar() {
     upload.cancel();
+    setPickerKey((key) => key + 1);
     const next = defaultBotAvatarValue(value);
     if (next !== value) onChange(next);
   }
@@ -342,6 +460,7 @@ export function AvatarStudioPopover({
             value={activeTab}
             onValueChange={(next) => {
               upload.cancel();
+              setPickerKey((key) => key + 1);
               setActiveTab(next as "bot" | "upload");
             }}
             className="gap-4"
@@ -369,6 +488,7 @@ export function AvatarStudioPopover({
 
             <TabsContent value="bot" className="pt-1" data-testid="avatar-studio-bot-tab">
               <BotLookPicker
+                key={pickerKey}
                 value={value}
                 identity={identity}
                 avatarSet={avatarSet}

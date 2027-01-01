@@ -80,7 +80,12 @@ interface Harness {
   resolveSave: (result: DesktopSetupResult) => void;
 }
 
-function mount(saved: DesktopSetup | null, locale = ENGLISH, platform = "linux"): Harness {
+function mount(
+  saved: DesktopSetup | null,
+  locale = ENGLISH,
+  platform = "linux",
+  thisComputer = true,
+): Harness {
   document.body.innerHTML = setupBody ?? "";
   const checkCalls: Array<Deferred<DesktopReachability>> = [];
   const startResult = deferred<DesktopLocalStackState>();
@@ -94,7 +99,7 @@ function mount(saved: DesktopSetup | null, locale = ENGLISH, platform = "linux")
 
   const bridge: RakazoSetup = {
     platform,
-    thisComputer: true,
+    thisComputer,
     locale,
     state: () => {
       const call = deferred<DesktopSetupState>();
@@ -167,8 +172,9 @@ async function boot(
   saved: DesktopSetup | null,
   locale = ENGLISH,
   platform = "linux",
+  thisComputer = true,
 ): Promise<Harness> {
-  const ui = mount(saved, locale, platform);
+  const ui = mount(saved, locale, platform, thisComputer);
   await flush(); // init reaches its stack.state call only after its state await resumes
   ui.resolveStackState(stackState("idle"));
   await flush();
@@ -183,11 +189,19 @@ describe("setup", () => {
     delete (window as { rakazoSetup?: RakazoSetup }).rakazoSetup;
   });
 
-  it("defaults to an existing instance without offering upstream cloud or unbundled setup", async () => {
-    await boot(null);
-    expect(element<HTMLInputElement>("mode-existing").checked).toBe(true);
+  it("defaults to This computer when available, while keeping cloud hidden", async () => {
+    await boot(null, ENGLISH, "darwin");
+    expect(element<HTMLInputElement>("mode-new").checked).toBe(true);
     expect(document.querySelector<HTMLLabelElement>('label[for="mode-cloud"]')?.hidden).toBe(true);
+    expect(document.querySelector<HTMLLabelElement>('label[for="mode-new"]')?.hidden).toBe(false);
+    expect(element("panel-new").hidden).toBe(false);
+  });
+
+  it("defaults to an existing instance when This computer is unavailable", async () => {
+    await boot(null, ENGLISH, "linux", false);
+    expect(element<HTMLInputElement>("mode-existing").checked).toBe(true);
     expect(document.querySelector<HTMLLabelElement>('label[for="mode-new"]')?.hidden).toBe(true);
+    expect(document.querySelector<HTMLLabelElement>('label[for="mode-cloud"]')?.hidden).toBe(true);
     expect(element("panel-existing").hidden).toBe(false);
   });
 
@@ -357,7 +371,7 @@ describe("setup", () => {
     await flush();
 
     expect(element("stack").hidden).toBe(false);
-    expect(element("stack-phase").textContent).toBe("Downloading Rakazo…");
+    expect(element("stack-phase").textContent).toBe("Downloading ARCH3R…");
   });
 
   it("locks the address while it is being saved and unlocks it when the save fails", async () => {
@@ -463,7 +477,7 @@ describe("setup", () => {
     ui.startResult.resolve(stackState("pulling"));
     await flush();
     expect(element("stack").hidden).toBe(false);
-    expect(element("stack-phase").textContent).toBe("Downloading Rakazo…");
+    expect(element("stack-phase").textContent).toBe("Downloading ARCH3R…");
     expect(element<HTMLButtonElement>("continue").disabled).toBe(true);
 
     ui.resolveStackState(stackState("ready"));
@@ -473,7 +487,7 @@ describe("setup", () => {
     ui.resolveSave({ ok: true });
     await flush();
 
-    expect(element("stack-phase").textContent).toBe("Rakazo is ready.");
+    expect(element("stack-phase").textContent).toBe("ARCH3R is ready.");
     expect(element("stack-phase").getAttribute("data-tone")).toBe("ok");
     expect(ui.saves).toEqual([{ mode: "new", serverUrl: DEFAULT_LOCAL_URL }]);
     expect(element<HTMLButtonElement>("continue").disabled).toBe(false);
@@ -500,7 +514,7 @@ describe("setup", () => {
     submitForm();
     const missing = {
       ...stackState("docker-missing"),
-      message: "Rakazo needs Docker Desktop to run on this computer.",
+      message: "ARCH3R AI needs Docker Desktop to run on this computer.",
     };
     ui.startResult.resolve(missing);
     await flush();
@@ -524,7 +538,7 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = { ...stackState("docker-missing"), message: "Rakazo needs Docker Desktop." };
+    const missing = { ...stackState("docker-missing"), message: "ARCH3R AI needs Docker Desktop." };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);
@@ -555,7 +569,7 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = { ...stackState("docker-missing"), message: "Rakazo needs Docker Desktop." };
+    const missing = { ...stackState("docker-missing"), message: "ARCH3R AI needs Docker Desktop." };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);
@@ -581,7 +595,7 @@ describe("setup", () => {
       submitForm();
       ui.startResult.resolve(stackState("pulling"));
       await flush();
-      expect(element("stack-phase").textContent).toBe("Downloading Rakazo…");
+      expect(element("stack-phase").textContent).toBe("Downloading ARCH3R…");
 
       if (leaveAfterReady) {
         ui.resolveStackState(stackState("ready"));
@@ -622,7 +636,7 @@ describe("setup", () => {
       "Tus datos se quedan en esta computadora.",
     );
     expect(document.querySelector('label[for="mode-cloud"] .choice-title')?.textContent).toBe(
-      "ARCH3R Cloud",
+      "ARCH3R AI Cloud",
     );
     expect(element("quit").textContent).toBe("Salir");
     expect(element("quit").title).toBe("Salir de ARCH3R");
@@ -644,7 +658,7 @@ describe("setup", () => {
     submitForm();
     ui.startResult.resolve({ ...stackState("pulling"), layerBytes: { layer: 2.5e6 } });
     await flush();
-    expect(element("stack-phase").textContent).toBe("Descargando Rakazo…");
+    expect(element("stack-phase").textContent).toBe("Descargando ARCH3R…");
     expect(element("stack-detail").textContent).toBe("3 MB descargados");
   });
 
@@ -749,7 +763,9 @@ describe("setup", () => {
     submitForm();
     ui.startResult.resolve({ ...stackState("pulling"), layerBytes: { layer: 2.5e6 } });
     await flush();
-    expect(element("stack-phase").textContent).toBe(PL_MESSAGES["Downloading Rakazo…"]);
+    expect(element("stack-phase").textContent).toBe(
+      PL_MESSAGES["Downloading ARCH3R AI…"]!.replaceAll("ARCH3R AI", "ARCH3R"),
+    );
     expect(element("stack-detail").textContent).toBe("Pobrano 3 MB");
   });
 });

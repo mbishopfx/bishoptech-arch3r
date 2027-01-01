@@ -101,7 +101,13 @@ describe("release repository feed", () => {
           version: "1.2.3",
           build: {
             appId: "dev.example.app",
-            mac: { notarize: true },
+            mac: {
+              notarize: true,
+              extraResources: [
+                { from: "build/server-bundle.json", to: "server-bundle.json" },
+                { from: "build/server-bundle.tar.xz", to: "server-bundle.tar.xz" },
+              ],
+            },
             publish: [{ provider: "github", owner: "parent", repo: "app" }],
           },
         };
@@ -114,6 +120,10 @@ describe("release repository feed", () => {
           ...input,
           build: {
             ...input.build,
+            mac: {
+              notarize: true,
+              extraResources: [{ from: "build/server-bundle.json", to: "server-bundle.json" }],
+            },
             publish: [{ provider: "github", owner: "example-owner", repo }],
           },
         });

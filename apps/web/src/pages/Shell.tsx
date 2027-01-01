@@ -603,8 +603,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
 
   function openCreatedBot(bot: Bot) {
     roster.addCreatedBot(bot);
-    navigate(`/app/${bot.id}`);
-    setPanel(null);
+    openChatSettings("bot", bot.id);
   }
   function openAndRefreshBot(bot: Bot) {
     openCreatedBot(bot);

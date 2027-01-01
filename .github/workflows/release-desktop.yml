@@ -215,7 +215,8 @@ jobs:
           PASSKEY_ENTITLEMENTS: ${{ steps.passkeys.outputs.entitlements }}
         run: |
           set -euo pipefail
-          app="apps/desktop/out/mac-universal/Rakazo.app"
+          product_name="$(node -p "require('./apps/desktop/package.json').productName")"
+          app="apps/desktop/out/mac-universal/${product_name}.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           # Without this entitlement the hardened runtime silences the microphone.
           # Check the app and every helper it signs, and require the value to be true.
@@ -253,9 +254,11 @@ jobs:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           set -euo pipefail
+          product_name="$(node -p "require('./apps/desktop/package.json').productName")"
+          app="apps/desktop/out/mac-universal/${product_name}.app"
           bundle="$RUNNER_TEMP/server-bundle/rakazo-server-darwin-arm64-$RELEASE_VERSION.tar.xz"
           cmp "$RUNNER_TEMP/server-bundle/server-bundle.json" \
-            "apps/desktop/out/mac-universal/Rakazo.app/Contents/Resources/server-bundle.json"
+            "$app/Contents/Resources/server-bundle.json"
           node -e '
             const [descriptor, file] = process.argv.slice(1);
             const { sha256, size } = JSON.parse(require("node:fs").readFileSync(descriptor, "utf8"));
@@ -270,7 +273,8 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          app="apps/desktop/out/mac-universal/Rakazo.app"
+          product_name="$(node -p "require('./apps/desktop/package.json').productName")"
+          app="apps/desktop/out/mac-universal/${product_name}.app"
           native="$app/Contents/Resources/app.asar.unpacked/node_modules"
           lipo "$native/@koromix/koffi-darwin-x64/darwin_x64/koffi.node" -verify_arch x86_64
           lipo "$native/@koromix/koffi-darwin-arm64/darwin_arm64/koffi.node" -verify_arch arm64
@@ -377,11 +381,12 @@ jobs:
           if ($executables.Count -lt 2) { throw "Windows installer or application was not created." }
           $config = "apps/desktop/out/win-unpacked/resources/app-update.yml"
           $feed = Get-Content -Raw $config
-          foreach ($expected in @("provider: github", "owner: elie222", "repo: rakazo")) {
+          foreach ($expected in @("provider: github", "owner: mbishopfx", "repo: bishoptech-arch3r")) {
             if ($feed -notmatch "(?m)^$([regex]::Escape($expected))\r?$") {
               throw "Windows update config missing '$expected'."
             }
           }
+          if ($feed -match "(?m)^private: true\r?$") { throw "Windows update feed must stay public." }
           foreach ($executable in $executables) {
             $signature = Get-AuthenticodeSignature $executable.FullName
             if ($signature.Status -ne "Valid") {
@@ -421,8 +426,12 @@ jobs:
           test -n "$config"
           test -f "$config"
           grep -Fqx "provider: github" "$config"
-          grep -Fqx "owner: elie222" "$config"
-          grep -Fqx "repo: rakazo" "$config"
+          grep -Fqx "owner: mbishopfx" "$config"
+          grep -Fqx "repo: bishoptech-arch3r" "$config"
+          if grep -Fqx "private: true" "$config"; then
+            echo "update feed must stay public"
+            exit 1
+          fi
           test -f apps/desktop/out/latest-linux.yml
           grep -Fqx "version: $RELEASE_VERSION" apps/desktop/out/latest-linux.yml
       - name: Sign Linux AppImage updates

@@ -57,6 +57,7 @@ export function overlayLiveCatalog(
 export function trustedProviderModels(provider: string, ids: readonly string[]): boolean {
   const bundled = listPiCatalog().filter((entry) => entry.provider === provider);
   const live = new Set(ids);
+  if (canonicalPiProviderId(provider) === "arch3r") return live.size > 0;
   return (
     live.size > 0 &&
     bundled.filter((entry) => live.has(entry.id)).length >= Math.ceil(bundled.length / 4)
@@ -142,7 +143,9 @@ export function applyProviderLiveCatalog(
     }
   }
   // Explicitly filter retired entries before the overlay; absence otherwise means fallback.
+  // ARCH3R ships the OpenRouter chat catalog; a partial live probe must not hide other vendors.
   const retained = base.filter((entry) => {
+    if (canonicalPiProviderId(entry.provider) === "arch3r") return true;
     if (!entry.catalogProbe) return true;
     const ids = effective(entry.provider, entry.id);
     return !ids || ids.has(entry.id) || selected.has(`${entry.provider}:${entry.id}`);
@@ -183,8 +186,8 @@ export class ProviderCatalogCache {
       now: options.now,
       ttlMs: options.ttlMs ?? 6 * 60 * 60_000,
       failureTtlMs: options.failureTtlMs ?? 10 * 60_000,
-      waitMs: options.waitMs ?? 1_500,
-      deadlineMs: options.deadlineMs ?? 5_000,
+      waitMs: options.waitMs ?? 8_000,
+      deadlineMs: options.deadlineMs ?? 20_000,
       staleMaxAgeMs: 24 * 60 * 60_000,
       maxEntries: options.maxEntries ?? 256,
     });

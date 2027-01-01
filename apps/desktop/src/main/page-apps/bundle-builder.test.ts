@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { helperInfo, pageAppInfo } from "./bundle-builder.js";
 
 describe("pageAppInfo", () => {
-  it("gives the app its own name, identity and icon, and drops Rakazo's links and asset icon", () => {
+  it("gives the app its own name, identity and icon, and drops ARCH3R AI's links and asset icon", () => {
     const info = pageAppInfo(
       {
-        CFBundleExecutable: "Rakazo",
-        CFBundleName: "Rakazo",
+        CFBundleExecutable: "ARCH3R AI",
+        CFBundleName: "ARCH3R AI",
         CFBundleIdentifier: "dev.rakazo.desktop",
         CFBundleIconName: "Icon",
         CFBundleIconFile: "icon.icns",
@@ -34,7 +34,7 @@ describe("helperInfo", () => {
     expect(
       helperInfo(
         {
-          CFBundleExecutable: "Rakazo Helper (GPU)",
+          CFBundleExecutable: "ARCH3R AI Helper (GPU)",
           CFBundleIdentifier: "dev.rakazo.desktop.helper.GPU",
         },
         "Deal Tracker Helper (GPU)",

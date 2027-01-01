@@ -21,6 +21,7 @@ import { ModelMarkIcon } from "../../components/models/ModelMarkIcon";
 import { StarterCreditRecoveryButton } from "../../components/models/StarterCreditRecoveryButton";
 import { SubscriptionSignInSteps } from "../../components/models/SubscriptionSignInSteps";
 import { Notice } from "../../components/Notice";
+import { Arch3rTestPanel } from "../model-settings/arch3r-test-panel";
 import { CompatibleKeyField } from "../model-settings/compatible-key-field";
 import { ModelApiKeyAdvice } from "../model-settings/ModelApiKeyAdvice";
 import type { OnboardingModel } from "./use-onboarding-model";
@@ -96,10 +97,19 @@ export function ModelStep({
       <h1 className="text-display font-medium text-foreground">
         <Trans>Connect a model</Trans>
       </h1>
+      <p className="mt-3 text-body text-muted-foreground">
+        <Trans>
+          Connect a provider before you continue. If you already signed up for ARCH3R, sign in with
+          that email and password here.
+        </Trans>
+      </p>
+      <div className="mt-6">
+        <Arch3rTestPanel onConnected={model.finishConnection} />
+      </div>
       {starterCredits ? (
         <p className="mt-3 text-body text-muted-foreground">
           <Trans>
-            Use your own AI account or API key. You can also try Rakazo with free starter credits,
+            Use your own AI account or API key. You can also try ARCH3R with free starter credits,
             then connect your AI or buy more credits.
           </Trans>
         </p>
@@ -317,7 +327,7 @@ export function ModelStep({
         <div className="mt-6 space-y-3">
           <p className="text-body text-muted-foreground">
             <Trans>
-              Your plan requires your own AI. Rakazo credits are billed immediately and your current
+              Your plan requires your own AI. ARCH3R AI credits are billed immediately and your current
               plan won’t renew.
             </Trans>
           </p>

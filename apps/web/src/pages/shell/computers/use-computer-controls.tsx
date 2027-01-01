@@ -262,6 +262,11 @@ export function useComputerControls({
     setComputerErrorFromScreen(false);
     setComputerBotId(active?.id);
   }, [active?.id]);
+  // Switching between this Mac and a Boxd machine changes the computer the preview must show.
+  useEffect(() => {
+    if (!active?.id || active.computerMode === undefined) return;
+    void refreshComputerFor(active.id, false).catch(() => undefined);
+  }, [active?.id, active?.computerMode]);
 
   // Showing the bot panel reads a running computer's screen; it never wakes one.
   const panelScreenBotId =

@@ -745,7 +745,7 @@ async function listOpenAiCompatibleModels(
   );
   if (!details) await verifyOpenAiCompatibleApiKey(input, fetchImpl, signal);
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5_000);
+  const timeout = setTimeout(() => controller.abort(), opts?.catalogProbe ? 20_000 : 5_000);
   const merged = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
   try {
     const headers: Record<string, string> = { Accept: "application/json" };

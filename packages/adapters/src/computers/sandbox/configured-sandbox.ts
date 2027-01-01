@@ -360,6 +360,20 @@ export class ConfiguredSandbox implements SandboxProvider {
     computer: Pick<ComputerRef, "kind" | "botId" | "providerRef">,
     { fresh = false, requireConnection = false } = {},
   ): Promise<SandboxProvider> {
+    // ARCH3R keeps the physical computer on the primary provider and sends Boxd machines to the
+    // server key, so a dedicated bot can start a virtual machine without replacing this Mac.
+    const boxdApiKey = process.env.BOXD_API_KEY?.trim();
+    if (computer.kind === "boxd" && boxdApiKey) {
+      const org = process.env.BOXD_ORG?.trim();
+      return this.providerFor(
+        {
+          provider: "boxd",
+          values: org ? { apiKey: boxdApiKey, org } : { apiKey: boxdApiKey },
+          ciphertext: "env:BOXD_API_KEY",
+        },
+        "env",
+      );
+    }
     // Kinds Settings never selects (Docker, a local host computer) can only belong to the primary.
     const descriptor = computerProviderRegistry.find((entry) => entry.id === computer.kind);
     if (!descriptor && (this.primary.ownsReference?.(computer) ?? true)) return this.primary;
@@ -459,6 +473,15 @@ export class ConfiguredSandbox implements SandboxProvider {
     request: Parameters<SandboxProvider["provision"]>[0],
     context: AdapterContext,
   ): Promise<ComputerRef> {
+    // A Boxd computer is not the Mac. Boot it on Boxd even when this desktop's own provider is local.
+    if (request.providerKind === "boxd" && process.env.BOXD_API_KEY?.trim()) {
+      const target = await this.route({
+        kind: "boxd",
+        botId: request.botId,
+        providerRef: request.providerRef ?? "",
+      });
+      return target.provision(request, context);
+    }
     const own = await this.ownSettings(request.botId);
     const target = own ? await this.providerFor(own, request.botId) : await this.target();
     const kind = target.describe().id;

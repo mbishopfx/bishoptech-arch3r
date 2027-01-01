@@ -17,7 +17,8 @@ let writtenLocale: string | null = null;
 let saving: Promise<void> = Promise.resolve();
 
 export function t(message: string, values?: Record<string, string | number>): string {
-  return translate(desktopMessages(), message, values);
+  const template = translate(desktopMessages(), message);
+  return translate({}, template, values);
 }
 
 export function desktopLocale(): DesktopLocale {

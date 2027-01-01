@@ -28,6 +28,7 @@ import {
 import type { PrismaClient, SecurityEventType } from "@rakazo/db";
 import { clearAccountIdentity, recordSecurityEvent, runAsSystem } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
+import { admitManagedSignIn } from "./arch3r-managed-sign-in.js";
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -580,6 +581,17 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === "/sign-in/email" || ctx.path === "/request-password-reset") {
+          const body = (ctx.body ?? {}) as { email?: unknown; password?: unknown };
+          const result = await admitManagedSignIn({
+            path: ctx.path,
+            email: typeof body.email === "string" ? body.email : "",
+            password: typeof body.password === "string" ? body.password : "",
+            hash: (password) => ctx.context.password.hash(password),
+            adapter: ctx.context.internalAdapter,
+          });
+          if (result === "reset-sent") return ctx.json({ status: true });
+        }
         const providerId = requestProviderId(ctx);
         if (
           (ctx.path === "/sign-in/social" || ctx.path === "/link-social") &&

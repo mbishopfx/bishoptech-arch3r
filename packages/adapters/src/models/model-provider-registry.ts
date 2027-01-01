@@ -41,6 +41,12 @@ import {
 import { OpenRouterMediaGenerationProvider } from "../providers/media/openrouter/openrouter-media.js";
 import { openRouterMediaModels } from "../providers/media/openrouter/openrouter-media-models.js";
 import {
+  ARCH3R_MODEL_PROVIDER_ID,
+  ARCH3R_TEST_MODEL_ID,
+  ARCH3R_TEST_PROJECT_URL,
+  ARCH3R_TEST_PUBLISHABLE_KEY,
+} from "../providers/model/arch3r/arch3r-test-config.js";
+import {
   DIGITALOCEAN_MODEL_PROVIDER_ID,
   DIGITALOCEAN_TOKEN_ENV,
 } from "../providers/model/digitalocean/digitalocean-model-provider.js";
@@ -330,6 +336,20 @@ export const modelProviders = {
     keyCheck: { url: "https://api.deepseek.com/models", headers: bearer, rejection: unauthorized },
     deployment: { keyEnv: "DEEPSEEK_API_KEY", defaultModel: "deepseek-flash" },
     reviewModel: "deepseek-flash",
+  },
+  [ARCH3R_MODEL_PROVIDER_ID]: {
+    displayName: "ARCH3R",
+    recommendedModel: ARCH3R_TEST_MODEL_ID,
+    reviewModel: ARCH3R_TEST_MODEL_ID,
+    keyPlaceholder: "ARCH3R session",
+    keyCheck: {
+      url: `${ARCH3R_TEST_PROJECT_URL}/auth/v1/user`,
+      headers: (apiKey) => ({
+        Authorization: `Bearer ${apiKey}`,
+        apikey: ARCH3R_TEST_PUBLISHABLE_KEY,
+      }),
+      rejection: unauthorized,
+    },
   },
   [DIGITALOCEAN_MODEL_PROVIDER_ID]: {
     recommendedModel: "kimi-k2.6",

@@ -73,6 +73,15 @@ In the release notes, entries under Unreleased are not in a release yet, and a s
 
 Rakazo is open source; its code is at github.com/elie222/rakazo.`,
   },
+  {
+    name: "ARCH3R CRM",
+    description: "Save and update leads, pipeline stage, tags, and source links in the CRM.",
+    body: `Use the ARCH3R CRM for contacts, leads, pipeline status, and lead sourcing when the account has turned CRM on in Settings → Labs. It is only available with an ARCH3R provider sign-in.
+
+When the user asks you to find prospects, research them, then save each one with crm_upsert_lead. Include a name, company, and tags for the campaign. Always set sourceUrl to the page, sheet, or file the lead came from when you have one. Log calls and emails with crm_add_note. Move a deal with crm_set_stage. Stages are new, qualified, outreach, replied, meeting, won, and lost.
+
+Read the pipeline with crm_list_leads and crm_get_lead before claiming someone is already a lead. Import a CSV with crm_import_csv. Do not invent emails or source links. The tool names may be prefixed, so call the tool whose name ends with crm_upsert_lead, crm_add_note, crm_set_stage, crm_list_leads, or crm_get_lead. If none of those tools are connected, say to open Connectors and sign in to ARCH3R CRM with the managed ARCH3R email and password. Do not say the lab toggle alone is enough.`,
+  },
 ];
 
 export const BUILTIN_AGENT_SKILLS: Array<{

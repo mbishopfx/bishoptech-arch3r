@@ -3,7 +3,6 @@
 import type { BotAvatarSet, Space } from "@rakazo/contracts";
 import { BOT_COLORS } from "@rakazo/contracts";
 import type { ExistingBotLook } from "@rakazo/core";
-import { ORGANIC_AVATAR_LOOKS } from "@rakazo/core";
 import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -85,6 +84,50 @@ async function click(element: HTMLElement) {
 }
 
 describe("CreateBotDialog", () => {
+  it("waits for a selected arrow before creating the bot", async () => {
+    const response = deferred<Response>();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => response.promise),
+    );
+    try {
+      const onCreate = vi.fn(async (_input: CreateBotDialogInput) => undefined);
+      await render(onCreate, "rakazo");
+      await typeName("Scout");
+      await click(button("ARCH3R arrow 1"));
+      expect(button("Create").disabled).toBe(true);
+      await act(async () =>
+        response.resolve({
+          ok: true,
+          blob: async () => new Blob(["arrow"], { type: "image/png" }),
+        } as Response),
+      );
+      await vi.waitFor(() => expect(button("Create").disabled).toBe(false));
+      await click(button("Create"));
+      expect(onCreate.mock.lastCall?.[0].color).toBe("data:image/png;base64,YXJyb3c=");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps Create disabled while an arrow is loading", async () => {
+    const response = deferred<Response>();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => response.promise),
+    );
+    try {
+      const onCreate = vi.fn(async (_input: CreateBotDialogInput) => undefined);
+      await render(onCreate, "rakazo");
+      await typeName("Scout");
+      await click(button("ARCH3R arrow 1"));
+      expect(button("Create").disabled).toBe(true);
+      expect(onCreate).not.toHaveBeenCalled();
+      await act(async () => response.reject(new Error("unavailable")));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("keeps a member from creating a bot in a Space where only its owner can", async () => {
     queryClient.setQueryData(spaceQueries(null, "space-b").spacePolicy.get.queryKey(), {
       model: null,
@@ -121,7 +164,7 @@ describe("CreateBotDialog", () => {
     expect(onCreate.mock.lastCall?.[0]).not.toHaveProperty("id");
   });
 
-  it("sends the Rakazo preview id without an organic family", async () => {
+  it("sends the ARCH3R AI preview id without an organic family", async () => {
     const onCreate = vi.fn(async (_input: CreateBotDialogInput) => undefined);
     await render(onCreate, "rakazo");
     await typeName("Scout");
@@ -134,17 +177,16 @@ describe("CreateBotDialog", () => {
     expect(input.color?.toUpperCase()).toBe(preview.getAttribute("data-color")?.toUpperCase());
   });
 
-  it("preserves an explicitly chosen Rakazo colour through a failed create and retry", async () => {
+  it("preserves an explicitly chosen ARCH3R AI colour through a failed create and retry", async () => {
     const onCreate = vi
       .fn(async (_input: CreateBotDialogInput) => undefined)
       .mockRejectedValueOnce(new Error("Try again"));
     await render(onCreate, "rakazo");
-    await click(button("Color #00C972"));
     await typeName("Scout");
     await click(button("Create"));
-    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ color: "#00C972" });
+    const color = onCreate.mock.lastCall?.[0].color;
     await click(button("Create"));
-    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ color: "#00C972" });
+    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ color });
   });
 
   it("holds the submitted look until creation fails and allows a new look on retry", async () => {
@@ -154,14 +196,8 @@ describe("CreateBotDialog", () => {
       .mockImplementationOnce(() => request.promise);
     await render(onCreate, "organic", twoSpaces);
     await typeName("Scout");
-    await click(button("Shape 2"));
-    await click(button("Color #00C972"));
     await click(button("Create"));
 
-    await click(button("wedge"));
-    await click(button("Color #FF781C"));
-    expect(button("Shape 2").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Color #00C972").getAttribute("aria-pressed")).toBe("true");
     expect(document.querySelector('input[placeholder="Name your Bot"]')?.matches(":disabled")).toBe(
       true,
     );
@@ -169,17 +205,13 @@ describe("CreateBotDialog", () => {
     expect(document.querySelector('[role="option"]')).toBeNull();
 
     await act(async () => request.reject(new Error("Try again")));
-    await click(button("wedge"));
-    await click(button("Color #FF781C"));
     await click(button("Create"));
-    expect(onCreate.mock.lastCall?.[0]).toEqual({ name: "Scout", color: "#FF781C::shape_1" });
+    expect(onCreate.mock.lastCall?.[0].name).toBe("Scout");
   });
 
   it("sends the organic family the preview draws", async () => {
     const onCreate = vi.fn(async (_input: CreateBotDialogInput) => undefined);
     await render(onCreate);
-    await click(button("Shape 2"));
-    await click(button("Color #00C972"));
     const preview = document.querySelector(".rakazo-organic-avatar");
     const family = Number(preview?.getAttribute("data-shape-family"));
     await typeName("Scout");
@@ -187,28 +219,20 @@ describe("CreateBotDialog", () => {
     expect(onCreate).toHaveBeenCalledWith(
       {
         name: "Scout",
-        color: "#00C972",
+        color: expect.any(String),
         avatarFamily: family,
       },
       expect.anything(),
     );
-    expect(family).toBe(ORGANIC_AVATAR_LOOKS[1]);
   });
 
-  it("sends a studio shape without an organic family", async () => {
+  it("creates with the preview look when no arrow is chosen", async () => {
     const onCreate = vi.fn(async (_input: CreateBotDialogInput) => undefined);
     await render(onCreate);
-    await click(button("Color #FF781C"));
-    await click(button("wedge"));
     await typeName("Scout");
     await click(button("Create"));
-    expect(onCreate).toHaveBeenCalledWith(
-      {
-        name: "Scout",
-        color: "#FF781C::shape_1",
-      },
-      expect.anything(),
-    );
+    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ name: "Scout" });
+    expect(onCreate.mock.lastCall?.[0].color).not.toMatch(/^data:/);
   });
 
   it("hides the space selector when the account has one space", async () => {

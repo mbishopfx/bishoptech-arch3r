@@ -30,6 +30,7 @@ import { ComputerHomeVersions } from "../../../components/computers/ComputerHome
 import { ErrorBoundary, lazyOverlay, SectionLoadFailed } from "../../../components/ErrorBoundary";
 import { PagesList } from "../../../components/pages/PagesList";
 import { botProfilePatch } from "../../../lib/bots/bot-profile-patch";
+import { handoffBotToCloud } from "../../../lib/cloud/handoff-client";
 import { offerComposerText } from "../../../lib/composer/composer-draft";
 import { lazyComponent } from "../../../lib/platform/preload-recovery";
 import { useSpaceQueries } from "../../../lib/query/query";
@@ -609,6 +610,16 @@ export function BotSettings({
               >
                 <Trans>Export</Trans>
               </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setError(null);
+                  void handoffBotToCloud(bot)
+                    .then((message) => setError(message))
+                    .catch((err: unknown) => setError(errorText(err)));
+                }}
+              >
+                <Trans>Handoff to cloud</Trans>
+              </DropdownMenuItem>
               {me?.templateSharingEnabled && bot.ownerId === me.userId ? (
                 <DropdownMenuItem onClick={() => setSharing(true)}>
                   <Trans>Share as template</Trans>
@@ -774,7 +785,7 @@ export function BotSettings({
               />
               <SwitchRow
                 id={`${ids}-own-computer`}
-                label={<Trans>Own computer</Trans>}
+                label={<Trans>Boxd virtual machine</Trans>}
                 checked={computerMode === "dedicated"}
                 disabled={saving || !canEdit || bot.access === "selected"}
                 onChange={(checked) => setComputerMode(checked ? "dedicated" : "team")}

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { BOT_COLOR_LIST, signInProviders } from "@rakazo/contracts";
+import { signInProviders } from "@rakazo/contracts";
 import type { AuthMode } from "@rakazo/core";
 import {
   authCapabilities,
@@ -11,7 +11,7 @@ import {
   signupRequiresEmailVerification,
   suggestEmailCorrection,
 } from "@rakazo/core";
-import { Button, Field, FieldGroup, FieldLabel, Input, Label, LogoAvatar } from "@rakazo/ui-web";
+import { Button, Field, FieldGroup, FieldLabel, Input, Label } from "@rakazo/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -147,7 +147,7 @@ export function AuthPage({
     ) : presented && mode === "in" ? (
       <Trans>Welcome back</Trans>
     ) : mode === "in" ? (
-      <Trans>Sign in to Rakazo</Trans>
+      <Trans>Sign in to ARCH3R</Trans>
     ) : mode === "up" ? (
       <Trans>Create your account</Trans>
     ) : (
@@ -454,7 +454,7 @@ export function AuthPage({
       </p>
     ) : null;
     return (
-      <AuthFrame title={<Trans>Set up Rakazo</Trans>} onSubmit={submit}>
+      <AuthFrame title={<Trans>Set up ARCH3R</Trans>} onSubmit={submit}>
         {setupToken ? (
           <>
             <FieldGroup>
@@ -814,17 +814,18 @@ export function AuthPage({
 export function PasswordResetPage() {
   const { t } = useLingui();
   const [params] = useSearchParams();
+  const recoveryToken = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("access_token");
+  const token = params.get("token") || recoveryToken;
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [pending, setPending] = useState(false);
   const [complete, setComplete] = useState(false);
   const [error, setError] = useState<string | null>(
-    params.get("error") || !params.get("token") ? t`This reset link is invalid or expired` : null,
+    params.get("error") || !token ? t`This reset link is invalid or expired` : null,
   );
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const token = params.get("token");
     if (!token) return;
     if (password !== confirmation) {
       setError(t`Passwords do not match`);
@@ -833,10 +834,26 @@ export function PasswordResetPage() {
     setPending(true);
     setError(null);
     try {
-      const result = await authClient.resetPassword({ newPassword: password, token });
-      if (result.error) {
-        setError(authErrorText(result.error, t`Could not reset password`));
-        return;
+      if (recoveryToken) {
+        const response = await fetch("https://fqlevtibcjkflvcczcce.supabase.co/auth/v1/user", {
+          method: "PUT",
+          headers: {
+            apikey: "sb_publishable_zp-XFxoRL6RjdGwVhv8stw_PNhFiqnC",
+            authorization: `Bearer ${recoveryToken}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ password }),
+        });
+        if (!response.ok) {
+          setError(t`Could not reset password`);
+          return;
+        }
+      } else {
+        const result = await authClient.resetPassword({ newPassword: password, token });
+        if (result.error) {
+          setError(authErrorText(result.error, t`Could not reset password`));
+          return;
+        }
       }
       setComplete(true);
     } catch {
@@ -880,7 +897,7 @@ export function PasswordResetPage() {
           <Button
             type="submit"
             size="xl"
-            disabled={pending || !params.get("token")}
+            disabled={pending || !token}
             className={submitClass}
           >
             {pending ? <Trans>Working…</Trans> : <Trans>Reset password</Trans>}
@@ -931,11 +948,7 @@ export function AuthFrame({
         >
           {leading ? <div className="mb-4 self-start">{leading}</div> : null}
           <div className={surface ? "flex w-full flex-col items-center" : "contents"}>
-            <LogoAvatar
-              size={74}
-              avatarValue={BOT_COLOR_LIST.find((color) => color.id === "orange")?.hex}
-              motion={false}
-            />
+            <img src="/arch3r-mark.png" alt="" width={74} height={74} />
             <h1
               aria-live="polite"
               className={

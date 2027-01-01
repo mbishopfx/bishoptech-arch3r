@@ -1,0 +1,20 @@
+[functions.managed-completion]
+verify_jwt = true
+
+[functions.models]
+verify_jwt = true
+
+[functions.billing-account]
+verify_jwt = true
+
+[functions.billing-webhook]
+verify_jwt = false
+
+[functions.billing-return]
+verify_jwt = false
+
+[functions.billing-signup]
+verify_jwt = false
+
+[functions.onboard]
+verify_jwt = false

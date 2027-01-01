@@ -72,14 +72,17 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     where: { userId: actor.userId, provider: "arch3r" },
     select: { id: true },
   });
+  const disabledLabs = deps.env.disabledLabs ?? [];
   const labs = resolveLabs(user.labs, deploymentLabs).filter(
-    (feature) => feature !== "crm" || arch3rCredential !== null,
+    (feature) => !disabledLabs.includes(feature) && (feature !== "crm" || arch3rCredential !== null),
   );
   return {
     labs,
     labsAvailable: LAB_FEATURES.filter(
       (feature) =>
-        !deploymentLabs.includes(feature) && (feature !== "crm" || arch3rCredential !== null),
+        !deploymentLabs.includes(feature) &&
+        !disabledLabs.includes(feature) &&
+        (feature !== "crm" || arch3rCredential !== null),
     ),
     ticketBoardEnabled: labs.includes("board"),
     meetingsEnabled,

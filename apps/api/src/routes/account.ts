@@ -300,6 +300,15 @@ export function accountRoutes(ctx: RouterContext) {
     preferences: {
       update: authed.preferences.update.handler(async ({ context, input }): Promise<Me> => {
         const userId = context.actor.userId;
+        if (input.labToggle?.feature === "crm" && input.labToggle.enabled) {
+          const arch3r = await deps.prisma.userModelCredential.findFirst({
+            where: { userId, provider: "arch3r" },
+            select: { id: true },
+          });
+          if (!arch3r) {
+            throw new ClientError("FORBIDDEN", "CRM is only available with an ARCH3R account");
+          }
+        }
         const botAvatarSet = input.botAvatarSet;
         // A feature the deployment turns on is not the account's choice, so it is not saved with it.
         const deploymentLabs = deps.env?.deploymentLabs ?? [];

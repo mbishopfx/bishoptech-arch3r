@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { defaultApiBase, normalizeApiBase } from "./endpoint";
 
 const SAVED_SERVERS_KEY = "rakazo.saved_servers";
-export const MAX_SAVED_SERVERS = 5;
+export const MAX_SAVED_SERVERS = 8;
 
 /** A server the device has used before, with the custom headers it was configured with. */
 export type SavedServer = { apiBase: string; headers: Record<string, string> };

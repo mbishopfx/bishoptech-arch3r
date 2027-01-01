@@ -1,7 +1,7 @@
 {
   "name": "@rakazo/desktop",
-  "productName": "ARCH3R",
-  "version": "0.40.0",
+  "productName": "ARCH3R AI",
+  "version": "0.40.15",
   "author": {
     "name": "BishopTech"
   },
@@ -78,16 +78,16 @@
       "entitlements": "assets/entitlements.mac.plist",
       "entitlementsInherit": "assets/entitlements.mac.plist",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Rakazo uses the microphone for dictation and voice calls with your bots.",
-        "NSSpeechRecognitionUsageDescription": "Rakazo turns what you say into text for dictation and voice calls with your bots.",
-        "NSCalendarsFullAccessUsageDescription": "Allow Rakazo to read and add events in calendars you choose for your bots.",
-        "NSCalendarsUsageDescription": "Allow Rakazo to read and add events in calendars you choose for your bots.",
-        "NSRemindersFullAccessUsageDescription": "Allow Rakazo to read, add and complete reminders in lists you choose for your bots.",
-        "NSRemindersUsageDescription": "Allow Rakazo to read, add and complete reminders in lists you choose for your bots.",
-        "NSContactsUsageDescription": "Allow Rakazo to look up people in your contacts for your bots.",
-        "NSAppleEventsUsageDescription": "Allow Rakazo to use your Mac's apps for your bots when you confirm each request.",
-        "NSLocationUsageDescription": "Allow Rakazo to share your location with your bots when you approve it.",
-        "NSLocationWhenInUseUsageDescription": "Allow Rakazo to share your location with your bots when you approve it."
+        "NSMicrophoneUsageDescription": "ARCH3R uses the microphone for dictation and voice calls with your bots.",
+        "NSSpeechRecognitionUsageDescription": "ARCH3R turns what you say into text for dictation and voice calls with your bots.",
+        "NSCalendarsFullAccessUsageDescription": "Allow ARCH3R to read and add events in calendars you choose for your bots.",
+        "NSCalendarsUsageDescription": "Allow ARCH3R to read and add events in calendars you choose for your bots.",
+        "NSRemindersFullAccessUsageDescription": "Allow ARCH3R to read, add and complete reminders in lists you choose for your bots.",
+        "NSRemindersUsageDescription": "Allow ARCH3R to read, add and complete reminders in lists you choose for your bots.",
+        "NSContactsUsageDescription": "Allow ARCH3R to look up people in your contacts for your bots.",
+        "NSAppleEventsUsageDescription": "Allow ARCH3R to use your Mac's apps for your bots when you confirm each request.",
+        "NSLocationUsageDescription": "Allow ARCH3R to share your location with your bots when you approve it.",
+        "NSLocationWhenInUseUsageDescription": "Allow ARCH3R to share your location with your bots when you approve it."
       },
       "extraResources": [
         {
@@ -178,7 +178,7 @@
         "confinement": "strict",
         "grade": "stable",
         "summary": "Your team of AI bots",
-        "description": "Rakazo gives you AI bots that each do a job for you. Use the model you choose, or connect to your own server.",
+        "description": "ARCH3R AI gives you AI bots that each do a job for you. Use the model you choose, or connect to your own server.",
         "plugs": [
           "home",
           "network",
@@ -197,7 +197,8 @@
       {
         "provider": "github",
         "owner": "mbishopfx",
-        "repo": "bishoptech-rakazo"
+        "repo": "bishoptech-arch3r",
+        "private": false
       }
     ]
   }

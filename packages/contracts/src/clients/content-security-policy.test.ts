@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   APP_CONTENT_SECURITY_POLICY,
+  ARCH3R_HOSTED_ORIGIN,
   appContentSecurityPolicy,
   COMPUTER_SCREEN_PATH,
   COMPUTER_SCREEN_RUNTIME_PATH,
@@ -38,8 +39,8 @@ describe("app content security policy", () => {
     expect(policy.get("frame-ancestors")).toEqual(["'none'"]);
   });
 
-  it("talks only to its own origin, which hosts the API, RPC, monitoring tunnel and screen proxy", () => {
-    expect(policy.get("connect-src")).toEqual(["'self'"]);
+  it("talks to its own origin and the dedicated ARCH3R hosted test project", () => {
+    expect(policy.get("connect-src")).toEqual(["'self'", ARCH3R_HOSTED_ORIGIN]);
     expect(policy.get("frame-src")).toEqual(["'self'", "blob:"]);
   });
 
@@ -157,6 +158,7 @@ describe("operator-added origins", () => {
     expect(extended.get("script-src")).toEqual(["'self'", "https://static.example.com"]);
     expect(extended.get("connect-src")).toEqual([
       "'self'",
+      ARCH3R_HOSTED_ORIGIN,
       "https://beacon.example.com",
       "https://*.example.net",
     ]);

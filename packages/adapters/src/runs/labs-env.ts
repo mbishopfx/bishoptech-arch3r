@@ -12,3 +12,14 @@ export function deploymentLabsFromEnv(source: Record<string, string | undefined>
     return env !== undefined && source[env] === "true";
   });
 }
+
+/** Hosted installs list these to keep a lab off. Unknown names are ignored. */
+export function disabledLabsFromEnv(source: Record<string, string | undefined>): LabFeature[] {
+  const names = new Set(
+    (source.DISABLED_LABS ?? "")
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean),
+  );
+  return LAB_FEATURES.filter((feature) => names.has(feature));
+}

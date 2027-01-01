@@ -28,6 +28,7 @@ import { SettingsPageHeader } from "../../components/settings/SettingsPageHeader
 import { SettingsCard } from "../../components/settings/SettingsRows";
 import type { ModelCredential } from "../../lib/models/model-auth";
 import { useSpaceQueries } from "../../lib/query/query";
+import { Arch3rTestPanelGate } from "./arch3r-test-panel";
 import { CompatibleModelFields } from "./compatible-model-fields";
 import { CompatibleKeyInput, ConnectionControls } from "./connection-controls";
 import type { ModelRoleConnectIntent } from "./ModelRoleSettings";
@@ -522,6 +523,7 @@ export function ModelSettingsOverlay({
               panel={connectionAt === "providers:add" ? panelFor(true) : null}
             />
           )}
+          <Arch3rTestPanelGate enabled={import.meta.env.VITE_ARCH3R_TEST_MODE === "true"} scope={scope} />
           {!firstConnection && hasMoreModels ? (
             <Disclosure
               open={moreModelsOpen}

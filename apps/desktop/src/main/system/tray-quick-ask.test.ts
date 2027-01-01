@@ -28,7 +28,7 @@ const native = vi.hoisted(() => ({
 vi.mock("electron", () => ({
   app: {
     getAppPath: () => "/fake/desktop",
-    name: "Rakazo",
+    name: "ARCH3R AI",
     focus: vi.fn(),
     once: native.onQuit,
     setBadgeCount: native.setBadgeCount,
@@ -255,11 +255,12 @@ describe("desktop tray quick ask", () => {
   it("does not show the macOS section or Settings in the Windows tray", () => {
     registerDesktopTrayQuickAsk(vi.fn(), { platform: "win32" }).startTray();
     handler("desktop.tray.setRecentBots")({ sender: testWindow().webContents } as never, [bot]);
+    expect(native.tray.setToolTip).toHaveBeenCalledWith("ARCH3R");
     expect(menuItems().map(({ label }) => label)).toEqual([
       "Quick Ask",
-      "Open Rakazo",
+      "Open ARCH3R",
       undefined,
-      "Quit Rakazo",
+      "Quit ARCH3R AI",
     ]);
   });
 

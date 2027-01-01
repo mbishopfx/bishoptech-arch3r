@@ -166,6 +166,7 @@ import type { SpaceDeletionDeps } from "./spaces/space-deletion.js";
 import { afterSpaceDeparture } from "./spaces/space-departure.js";
 import { cspReportRoutes } from "./telemetry/csp-report.js";
 import { desktopSsoRoutes } from "./telemetry/desktop-sso.js";
+import { cloudHandoffRoutes } from "./routes/cloud-handoff.js";
 import { monitoringRoutes } from "./telemetry/monitoring.js";
 import { mountWebhookHttpRoutes } from "./webhooks/webhook.js";
 
@@ -770,6 +771,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     ),
   );
   app.route("/", cspReportRoutes(requestClientIp)).route("/", desktopSsoRoutes(analytics));
+  app.route("/", cloudHandoffRoutes());
   app.route(
     "/",
     pluginSubmissionRoutes({

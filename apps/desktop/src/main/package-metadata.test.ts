@@ -18,21 +18,22 @@ const packageJson = JSON.parse(
 
 describe("desktop package metadata", () => {
   it("shares the customer-facing name between Electron and electron-builder", () => {
-    expect(packageJson.productName).toBe("Rakazo");
+    expect(packageJson.productName).toBe("ARCH3R");
     expect(packageJson.build?.productName).toBeUndefined();
   });
 
-  it("registers the rakazo:// protocol scheme for packaged installers", () => {
-    expect(packageJson.build?.protocols).toContainEqual({
-      name: "Rakazo",
-      schemes: ["rakazo"],
-    });
+  it("does not claim the upstream protocol scheme", () => {
+    expect(packageJson.build?.protocols).toEqual([]);
   });
 
-  it("ships the macOS server bundle's address only when a release build wrote one", () => {
+  it("declares both the descriptor and the local archive for macOS packages", () => {
     expect(packageJson.build?.mac?.extraResources).toContainEqual({
       from: "build/server-bundle.json",
       to: "server-bundle.json",
+    });
+    expect(packageJson.build?.mac?.extraResources).toContainEqual({
+      from: "build/server-bundle.tar.xz",
+      to: "server-bundle.tar.xz",
     });
   });
 

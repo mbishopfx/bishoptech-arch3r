@@ -78,6 +78,39 @@ describe("live catalog merge and execution", () => {
     expect(liveCatalogEntry("openai-codex", "gpt-future-chat")?.recommended).toBe(false);
   });
 
+  it("lists live OpenRouter ids on a connected ARCH3R session", () => {
+    const extra = "openai/gpt-4o-mini";
+    const live = applyProviderLiveCatalog(
+      base,
+      {
+        byProvider: { arch3r: "api_key" },
+        byModel: {},
+        secretIdByProvider: { arch3r: "arch3r-secret" },
+      },
+      new Map([["arch3r-secret", ["qwen/qwen3.5-flash-02-23", extra]]]),
+    );
+    const ids = live.filter((entry) => entry.provider === "arch3r").map((entry) => entry.id);
+    expect(ids).toEqual(expect.arrayContaining(["qwen/qwen3.5-flash-02-23", extra]));
+    expect(ids.length).toBeGreaterThan(1);
+  });
+
+  it("keeps every bundled ARCH3R vendor when a live probe only returns Qwen", () => {
+    const live = applyProviderLiveCatalog(
+      base,
+      {
+        byProvider: { arch3r: "api_key" },
+        byModel: {},
+        secretIdByProvider: { arch3r: "arch3r-secret" },
+      },
+      new Map([["arch3r-secret", ["qwen/qwen3.5-flash-02-23"]]]),
+    );
+    const ids = live.filter((entry) => entry.provider === "arch3r").map((entry) => entry.id);
+    expect(ids).toEqual(
+      expect.arrayContaining(["qwen/qwen3.5-flash-02-23", "anthropic/claude-sonnet-5.6", "openai/gpt-4o-mini"]),
+    );
+    expect(new Set(ids.map((id) => id.split("/")[0])).size).toBeGreaterThan(10);
+  });
+
   it("defaults probing on and honors the deployment off switch", () => {
     expect(liveModelCatalogEnabled({})).toBe(true);
     expect(liveModelCatalogEnabled({ RAKAZO_LIVE_MODEL_CATALOG: " off " })).toBe(false);

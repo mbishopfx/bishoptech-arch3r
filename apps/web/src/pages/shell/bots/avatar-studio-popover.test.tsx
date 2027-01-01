@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import type { BotAvatarSet } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
 import { DEFAULT_BOT_AVATAR_COLOR } from "@rakazo/ui-web";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
@@ -68,6 +69,67 @@ async function render(value: string, avatarSet?: BotAvatarSet, key = "initial") 
 }
 
 describe("selectable bot icon sets", () => {
+  it("selects an ARCH3R arrow as a portable PNG and ignores a superseded selection", async () => {
+    const first = deferred<Response>();
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(() => first.promise)
+      .mockResolvedValueOnce({
+        ok: true,
+        blob: async () => new Blob(["second"], { type: "image/png" }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await act(async () =>
+        root.render(<BotLookPicker value="#10B981" onChange={(value) => changed(value)} />),
+      );
+      await click("ARCH3R arrows");
+      await click("ARCH3R arrow 1");
+      await click("ARCH3R arrow 2");
+      await vi.waitFor(() =>
+        expect(changed).toHaveBeenCalledWith("data:image/png;base64,c2Vjb25k"),
+      );
+      await act(async () =>
+        first.resolve({
+          ok: true,
+          blob: async () => new Blob(["first"], { type: "image/png" }),
+        } as Response),
+      );
+      expect(changed).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps a later color choice when an arrow is still loading", async () => {
+    const first = deferred<Response>();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => first.promise),
+    );
+    try {
+      await act(async () =>
+        root.render(<BotLookPicker value="#10B981" onChange={(value) => changed(value)} />),
+      );
+      await click("ARCH3R arrows");
+      await click("ARCH3R arrow 1");
+      const color = document.querySelector<HTMLButtonElement>(
+        'button[aria-label^="Color "][aria-pressed="false"]',
+      )!;
+      await act(async () => color.click());
+      await act(async () =>
+        first.resolve({
+          ok: true,
+          blob: async () => new Blob(["first"], { type: "image/png" }),
+        } as Response),
+      );
+      await flush();
+      expect(changed).toHaveBeenCalledTimes(1);
+      expect(changed.mock.calls[0]?.[0]).not.toMatch(/^data:/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("keeps a legacy appearance on open, saves a Minimal switch, and restores the saved set on reload", async () => {
     await render("#10B981");
     await click("Customize bot avatar");

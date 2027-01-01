@@ -1,8 +1,8 @@
 /**
  * Content-Security-Policy for documents the web server (and the desktop bundled renderer) serves.
- * The app talks only to its own origin: /api, /rpc, the Sentry tunnel and the /novnc screen proxy
- * all live there, so 'self' covers fetches, WebSockets and screen frames in every deployment. The
- * web server may add operator-configured https origins for a script its CDN injects.
+ * The app talks to its own origin (/api, /rpc, the Sentry tunnel and the /novnc screen proxy) and
+ * the dedicated ARCH3R hosted test project for sign-in and completions. The web server may add
+ * operator-configured https origins for a script its CDN injects.
  */
 
 /** Static shell for SandboxedHtmlViewer. It must load from the network so it does not inherit the
@@ -29,6 +29,9 @@ const CSP_REPORT_GROUP = "csp";
 
 export const CSP_REPORTING_ENDPOINTS = `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"`;
 
+/** Dedicated ARCH3R test Auth and Edge Functions host. Not a wildcard. */
+export const ARCH3R_HOSTED_ORIGIN = "https://fqlevtibcjkflvcczcce.supabase.co";
+
 const APP_DIRECTIVES: Record<string, string[]> = {
   "default-src": ["'self'"],
   "script-src": ["'self'"],
@@ -39,7 +42,7 @@ const APP_DIRECTIVES: Record<string, string[]> = {
   "font-src": ["'self'", "data:"],
   // Voice replies and video attachments play from object URLs.
   "media-src": ["'self'", "blob:"],
-  "connect-src": ["'self'"],
+  "connect-src": ["'self'", ARCH3R_HOSTED_ORIGIN],
   // The /novnc screen proxy, the HTML viewer shell and PDF object URLs.
   "frame-src": ["'self'", "blob:"],
   "object-src": ["'none'"],
@@ -120,7 +123,7 @@ export function appContentSecurityPolicy(extensions: ContentSecurityPolicyExtens
   const directives: Record<string, string[]> = {
     ...APP_DIRECTIVES,
     "script-src": ["'self'", ...(extensions.scriptSrc ?? [])],
-    "connect-src": ["'self'", ...(extensions.connectSrc ?? [])],
+    "connect-src": ["'self'", ARCH3R_HOSTED_ORIGIN, ...(extensions.connectSrc ?? [])],
   };
   if (extensions.crisp) {
     for (const [name, sources] of Object.entries(CRISP_DIRECTIVES)) {

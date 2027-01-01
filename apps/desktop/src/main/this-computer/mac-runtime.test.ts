@@ -502,6 +502,61 @@ describe("readServerBundle", () => {
     });
   });
 
+  it("installs a pinned packaged resource without fetching and rejects tampering", async () => {
+    const archive = path.join(dir, "server-bundle.tar.xz");
+    const contents = new TextEncoder().encode("local archive");
+    await writeFile(archive, contents);
+    await writeFile(
+      path.join(dir, "server-bundle.json"),
+      JSON.stringify({
+        file: "server-bundle.tar.xz",
+        ...pinnedFor(contents),
+        url: null,
+        version: "1.0.0",
+      }),
+    );
+    const bundle = await readServerBundle({ resourcesPath: dir, packaged: true });
+    expect(bundle).not.toBeNull();
+    const calls: string[][] = [];
+    const { deps } = runtimeDeps(async (binary, args) => {
+      calls.push([binary, ...args]);
+      const into = args[args.indexOf("-C") + 1]!;
+      await mkdir(path.join(into, "rakazo-server"));
+      await writeFile(
+        path.join(into, "rakazo-server", "manifest.json"),
+        JSON.stringify({
+          version: "1.0.0",
+          entrypoints: { api: "api", worker: "worker", web: "web", migrate: "migrate" },
+        }),
+      );
+      return ok();
+    });
+    await writeFile(archive, "tampered");
+    await expect(installServerBundle(deps, bundle!)).rejects.toBeInstanceOf(DownloadError);
+    expect(calls).toEqual([]);
+    await writeFile(archive, contents);
+    await installServerBundle(deps, bundle!);
+    expect(calls).toHaveLength(1);
+    await expect(fetchServerBundle(deps, bundle!, "1.1.0")).resolves.toBeNull();
+  });
+
+  it.each(["../server-bundle.tar.xz", "/server-bundle.tar.xz", "other.tar.xz"])(
+    "refuses a packaged resource outside the fixed name: %s",
+    async (file) => {
+      await writeFile(
+        path.join(dir, "server-bundle.json"),
+        JSON.stringify({
+          file,
+          url: null,
+          sha256: "a".repeat(64),
+          size: 1,
+          version: "1.0.0",
+        }),
+      );
+      await expect(readServerBundle({ resourcesPath: dir, packaged: true })).resolves.toBeNull();
+    },
+  );
+
   it.each([
     ["plain http", { url: "http://example.test/bundle.tar.xz" }],
     ["a short hash", { sha256: "abc" }],

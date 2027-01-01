@@ -190,10 +190,22 @@ export async function probeCatalogProviderModels(
   const baseUrl = catalogProviderProbeBaseUrl(input.provider);
   if (!baseUrl) throw new ConnectionSetupError("This provider cannot be tested without saving.");
   await verifyCatalogProviderApiKey(input, fetchImpl, signal);
-  return probeOpenAiCompatibleModels({ baseUrl, apiKey: input.apiKey }, fetchImpl, signal, {
-    allowPublic: true,
-    catalogProbe: true,
-  });
+  const apiKey = input.apiKey.trim();
+  const extra = modelProviderDefinition(canonicalPiProviderId(input.provider))?.keyCheck?.headers(apiKey);
+  const headers = extra
+    ? Object.fromEntries(
+        Object.entries(extra).filter(([name]) => name.toLowerCase() !== "authorization"),
+      )
+    : undefined;
+  return probeOpenAiCompatibleModels(
+    { baseUrl, apiKey, ...(headers && Object.keys(headers).length ? { headers } : {}) },
+    fetchImpl,
+    signal,
+    {
+      allowPublic: true,
+      catalogProbe: true,
+    },
+  );
 }
 
 /** Wire protocols whose registry base URL also serves GET {base}/models. */

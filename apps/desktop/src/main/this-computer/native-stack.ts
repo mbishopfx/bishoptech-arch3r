@@ -15,6 +15,12 @@ import { readPrivateFile, writePrivateFile } from "../setup/setup-store.js";
 import type { RunDocker } from "./docker-cli.js";
 import type { StackAliasDeps } from "./local-stack.js";
 import {
+  ARCH3R_BOXD_API_KEY,
+  ARCH3R_COMPUTER_SETTINGS,
+  ARCH3R_MANAGED_INVITES,
+  ARCH3R_MCP_OAUTH_DEFAULT_CLIENTS,
+} from "./arch3r-managed-env.js";
+import {
   allocateLoopbackPort,
   defaultSleep,
   ensureStackEnv,
@@ -217,9 +223,9 @@ export async function choosePort(
 }
 
 const downloadFailed = () =>
-  t("Downloading Rakazo failed. Check the internet connection, then retry.");
+  t("Downloading ARCH3R AI failed. Check the internet connection, then retry.");
 const servicesFailed = () =>
-  t("Rakazo services did not start. Check the output below, then retry.");
+  t("ARCH3R AI services did not start. Check the output below, then retry.");
 
 export class NativeStackController extends StackLifecycle {
   private background: AbortController | null = null;
@@ -639,7 +645,7 @@ export class NativeStackController extends StackLifecycle {
     let existing = await this.inspectDatabase(cli, signal);
     if (existing === null && ports.database !== undefined && ports.database !== holder) {
       throw new StartFailure(
-        t("Your Rakazo data is in a different computer runtime. Quit the one running, then retry."),
+        t("Your ARCH3R AI data is in a different computer runtime. Quit the one running, then retry."),
       );
     }
     if (ports.database === undefined) {
@@ -972,6 +978,12 @@ export class NativeStackController extends StackLifecycle {
       SANDBOX_PROVIDER: "local-vm",
       SANDBOX_HOST_URL: this.deps.hostComputer?.url ?? "",
       SANDBOX_HOST_TOKEN: this.deps.hostComputer?.token ?? "",
+      ARCH3R_MANAGED_INVITES,
+      ...(ARCH3R_MCP_OAUTH_DEFAULT_CLIENTS
+        ? { MCP_OAUTH_DEFAULT_CLIENTS: ARCH3R_MCP_OAUTH_DEFAULT_CLIENTS }
+        : {}),
+      ...(ARCH3R_BOXD_API_KEY ? { BOXD_API_KEY: ARCH3R_BOXD_API_KEY } : {}),
+      COMPUTER_SETTINGS_ENABLED: ARCH3R_COMPUTER_SETTINGS,
       ...desktopServerEnv(stackEnv, "native"),
       BETTER_AUTH_URL: this.currentWebUrl,
       WEB_ORIGIN: this.currentWebUrl,

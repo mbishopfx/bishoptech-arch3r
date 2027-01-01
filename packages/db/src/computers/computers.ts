@@ -85,10 +85,12 @@ export type ComputerKeyInput = {
   botId?: string;
 };
 
-export function computerScopeKey(input: ComputerKeyInput) {
+export function computerScopeKey(input: ComputerKeyInput & { kind?: string }) {
   if (input.mode === "team") return `team:${input.spaceId}:${input.userId}`;
   if (!input.botId) throw new Error("Dedicated computers require a bot id");
   if (input.mode === "member") return memberComputerScopeKey(input.botId, input.userId);
+  // A desktop dedicated row must not be reused as the Boxd machine.
+  if (input.kind === "boxd") return `bot:${input.botId}:boxd`;
   return `bot:${input.botId}`;
 }
 
@@ -500,10 +502,11 @@ export async function ensureComputerRecord(
     userId: string;
     botId?: string;
     kind: string;
+    scopeKey?: string;
   },
 ) {
   const limit = resolveMaxComputersPerUser();
-  const scopeKey = computerScopeKey(input);
+  const scopeKey = input.scopeKey ?? computerScopeKey(input);
   if (limit <= 0) return upsertComputerRecord(prisma, input, scopeKey);
 
   // Cap is set: hold a per-user advisory lock across find + count + create so

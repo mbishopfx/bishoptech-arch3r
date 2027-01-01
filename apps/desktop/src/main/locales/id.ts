@@ -4,7 +4,7 @@ export const ID_MESSAGES: Record<string, string> = {
   "Check for Updates…": "Periksa Pembaruan…",
   "Computer Access…": "Akses Komputer…",
   "Revoke Local Computer Access": "Cabut Akses Komputer Lokal",
-  "Change Rakazo Server…": "Ubah Server Rakazo…",
+  "Change ARCH3R AI Server…": "Ubah Server ARCH3R AI…",
   "Switch Server": "Ganti Server",
   "Open Server in New Window": "Buka server di jendela baru",
   "Add Server…": "Tambah Server…",
@@ -12,7 +12,7 @@ export const ID_MESSAGES: Record<string, string> = {
   "Hide Others": "Sembunyikan Lainnya",
   "Show All": "Tampilkan Semua",
   "Quick Ask": "Tanya Cepat",
-  "Open Rakazo": "Buka Rakazo",
+  "Open ARCH3R AI": "Buka ARCH3R AI",
   "Recent Bots": "Bot Terbaru",
   "{name}, unread": "{name}, belum dibaca",
   "1 unread chat": "1 obrolan belum dibaca",
@@ -52,13 +52,13 @@ export const ID_MESSAGES: Record<string, string> = {
   "Downloading Update…": "Mengunduh Pembaruan…",
   "Restart to Update…": "Mulai Ulang untuk Memperbarui…",
   "Installing Update…": "Memasang Pembaruan…",
-  "Downloading Rakazo {version}…": "Mengunduh Rakazo {version}…",
-  "Rakazo {version} is ready to install.": "Rakazo {version} siap dipasang.",
+  "Downloading ARCH3R AI {version}…": "Mengunduh ARCH3R AI {version}…",
+  "ARCH3R AI {version} is ready to install.": "ARCH3R AI {version} siap dipasang.",
   Restart: "Mulai ulang",
   Later: "Nanti",
   "Could not install the update.": "Tidak dapat memasang pembaruan.",
   "Could not check for updates.": "Tidak dapat memeriksa pembaruan.",
-  "Rakazo is up to date.": "Rakazo sudah versi terbaru.",
+  "ARCH3R AI is up to date.": "ARCH3R AI sudah versi terbaru.",
   "Version {version}": "Versi {version}",
   "Automatic updates are turned off for this install.":
     "Pembaruan otomatis dimatikan untuk pemasangan ini.",
@@ -66,11 +66,11 @@ export const ID_MESSAGES: Record<string, string> = {
     "Pembaruan otomatis hanya berjalan pada versi terpasang.",
   "No desktop releases are published for this build yet.":
     "Belum ada rilis desktop yang diterbitkan untuk build ini.",
-  "Move Rakazo to Applications to install updates.":
-    "Pindahkan Rakazo ke Applications untuk memasang pembaruan.",
+  "Move ARCH3R AI to Applications to install updates.":
+    "Pindahkan ARCH3R AI ke Applications untuk memasang pembaruan.",
   "Free up disk space to install updates.": "Kosongkan ruang penyimpanan untuk memasang pembaruan.",
-  "This update could not be verified. Reinstall Rakazo from a trusted download.":
-    "Pembaruan ini tidak dapat diverifikasi. Pasang ulang Rakazo dari unduhan tepercaya.",
+  "This update could not be verified. Reinstall ARCH3R AI from a trusted download.":
+    "Pembaruan ini tidak dapat diverifikasi. Pasang ulang ARCH3R AI dari unduhan tepercaya.",
   "The update could not be completed. Try again later.":
     "Pembaruan tidak dapat diselesaikan. Coba lagi nanti.",
   "Could not reach the update server.": "Tidak dapat menjangkau server pembaruan.",
@@ -118,16 +118,16 @@ export const ID_MESSAGES: Record<string, string> = {
     "Upaya masuk sudah berlangsung. Batalkan lalu coba lagi.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Tidak dapat membuka masuk lewat browser. Tutup upaya masuk lainnya lalu coba lagi.",
-  "Sign-in callback rejected. Return to Rakazo to retry.":
-    "Callback masuk ditolak. Kembali ke Rakazo untuk mencoba lagi.",
-  "You can close this tab and return to Rakazo.":
-    "Anda dapat menutup tab ini dan kembali ke Rakazo.",
+  "Sign-in callback rejected. Return to ARCH3R AI to retry.":
+    "Callback masuk ditolak. Kembali ke ARCH3R AI untuk mencoba lagi.",
+  "You can close this tab and return to ARCH3R AI.":
+    "Anda dapat menutup tab ini dan kembali ke ARCH3R AI.",
 
   // Setup window
-  "Set up Rakazo": "Siapkan Rakazo",
-  "Quit Rakazo": "Keluar dari Rakazo",
-  "Welcome to Rakazo": "Selamat datang di Rakazo",
-  "Choose where Rakazo runs.": "Pilih tempat Rakazo berjalan.",
+  "Set up ARCH3R AI": "Siapkan ARCH3R AI",
+  "Quit ARCH3R AI": "Keluar dari ARCH3R AI",
+  "Welcome to ARCH3R AI": "Selamat datang di ARCH3R AI",
+  "Choose where ARCH3R AI runs.": "Pilih tempat ARCH3R AI berjalan.",
   Instance: "Instans",
   "This computer": "Komputer ini",
   "Existing instance": "Instans yang sudah ada",
@@ -140,15 +140,15 @@ export const ID_MESSAGES: Record<string, string> = {
   Continue: "Lanjutkan",
   Retry: "Coba lagi",
   "Getting ready…": "Menyiapkan…",
-  "Downloading Rakazo…": "Mengunduh Rakazo…",
-  "Starting Rakazo…": "Memulai Rakazo…",
+  "Downloading ARCH3R AI…": "Mengunduh ARCH3R AI…",
+  "Starting ARCH3R AI…": "Memulai ARCH3R AI…",
   "Almost ready…": "Hampir siap…",
-  "Rakazo is ready.": "Rakazo siap digunakan.",
+  "ARCH3R AI is ready.": "ARCH3R AI siap digunakan.",
   "{size} downloaded": "{size} diunduh",
   "{done} of {total}": "{done} dari {total}",
   "Connecting…": "Menghubungkan…",
   "Checking…": "Memeriksa…",
-  "Rakazo answered at {url}.": "Rakazo merespons di {url}.",
+  "ARCH3R AI answered at {url}.": "ARCH3R AI merespons di {url}.",
   "Enter a server address first.": "Masukkan alamat server terlebih dahulu.",
   "Could not save that address.": "Tidak dapat menyimpan alamat tersebut.",
   "Could not save that address. Try again.": "Tidak dapat menyimpan alamat tersebut. Coba lagi.",
@@ -157,8 +157,8 @@ export const ID_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Tidak dapat menjalankan pemeriksaan koneksi. Coba lagi.",
   "Setup bridge unavailable.": "Bridge penyiapan tidak tersedia.",
-  "Setup could not start. Quit Rakazo and try again.":
-    "Penyiapan tidak dapat dimulai. Keluar dari Rakazo lalu coba lagi.",
+  "Setup could not start. Quit ARCH3R AI and try again.":
+    "Penyiapan tidak dapat dimulai. Keluar dari ARCH3R AI lalu coba lagi.",
 
   // Connecting to a server
   "Enter a server address.": "Masukkan alamat server.",
@@ -166,10 +166,10 @@ export const ID_MESSAGES: Record<string, string> = {
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Masukkan alamat server yang valid. Server publik memerlukan HTTPS; instans lokal baru harus menggunakan localhost.",
   "Invalid custom headers": "Header kustom tidak valid",
-  "That address redirects elsewhere. Enter the final Rakazo server address.":
-    "Alamat tersebut dialihkan ke tempat lain. Masukkan alamat akhir server Rakazo.",
-  "That address did not respond like a Rakazo server.":
-    "Alamat tersebut tidak merespons seperti server Rakazo.",
+  "That address redirects elsewhere. Enter the final ARCH3R AI server address.":
+    "Alamat tersebut dialihkan ke tempat lain. Masukkan alamat akhir server ARCH3R AI.",
+  "That address did not respond like a ARCH3R AI server.":
+    "Alamat tersebut tidak merespons seperti server ARCH3R AI.",
   "The server answered with HTTP {status}.": "Server merespons dengan HTTP {status}.",
   "Timed out reaching that address.": "Waktu habis saat menjangkau alamat tersebut.",
   "Nothing is listening at that address yet.": "Belum ada layanan yang aktif di alamat tersebut.",
@@ -192,8 +192,8 @@ export const ID_MESSAGES: Record<string, string> = {
     "Tidak dapat menyimpan penyiapan. Instans sebelumnya dipulihkan.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Terhubung, tetapi tidak dapat menyimpan penyiapan untuk peluncuran berikutnya. Coba klik Lanjutkan lagi.",
-  "The app-managed Rakazo services are not ready. Retry setup.":
-    "Layanan Rakazo yang dikelola aplikasi belum siap. Coba ulangi penyiapan.",
+  "The app-managed ARCH3R AI services are not ready. Retry setup.":
+    "Layanan ARCH3R AI yang dikelola aplikasi belum siap. Coba ulangi penyiapan.",
 
   // Docker
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
@@ -216,10 +216,10 @@ export const ID_MESSAGES: Record<string, string> = {
     "Docker berhenti merespons. Jalankan Docker, lalu coba lagi.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose tidak ditemukan. Pasang Docker Desktop atau docker-compose-plugin, lalu coba lagi.",
-  "Downloading Rakazo images failed. Check the output below, then retry.":
-    "Gagal mengunduh image Rakazo. Periksa output di bawah, lalu coba lagi.",
-  "Rakazo services did not start. Check the output below, then retry.":
-    "Layanan Rakazo tidak dapat dimulai. Periksa output di bawah, lalu coba lagi.",
+  "Downloading ARCH3R AI images failed. Check the output below, then retry.":
+    "Gagal mengunduh image ARCH3R AI. Periksa output di bawah, lalu coba lagi.",
+  "ARCH3R AI services did not start. Check the output below, then retry.":
+    "Layanan ARCH3R AI tidak dapat dimulai. Periksa output di bawah, lalu coba lagi.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Stack sudah dimulai tetapi aplikasi web tidak merespons. Coba lagi dan periksa output di bawah.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -244,15 +244,15 @@ export const ID_MESSAGES: Record<string, string> = {
   "Chat Details": "Detail Obrolan",
   Help: "Bantuan",
   "Keyboard Shortcuts": "Pintasan Keyboard",
-  "Downloading Rakazo failed. Check the internet connection, then retry.":
-    "Gagal mengunduh Rakazo. Periksa koneksi internet, lalu coba lagi.",
+  "Downloading ARCH3R AI failed. Check the internet connection, then retry.":
+    "Gagal mengunduh ARCH3R AI. Periksa koneksi internet, lalu coba lagi.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Tidak dapat memindahkan data Anda dari Docker. Periksa output di bawah, lalu coba lagi.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Runtime komputer yang sedang berjalan terlalu lama. Perbarui atau tutup, lalu coba lagi.",
-  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
-    "Data Rakazo Anda berada di runtime komputer lain. Tutup yang sedang berjalan, lalu coba lagi.",
-  "Run Rakazo without Docker?": "Jalankan Rakazo tanpa Docker?",
+  "Your ARCH3R AI data is in a different computer runtime. Quit the one running, then retry.":
+    "Data ARCH3R AI Anda berada di runtime komputer lain. Tutup yang sedang berjalan, lalu coba lagi.",
+  "Run ARCH3R AI without Docker?": "Jalankan ARCH3R AI tanpa Docker?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "Bot dan data Anda akan dipindahkan. Docker dihentikan, bukan dihapus.",
   Move: "Pindahkan",
@@ -261,12 +261,12 @@ export const ID_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "Data Anda tetap berada di komputer ini.",
   "Connect to a server you or your team already run.":
     "Hubungkan ke server yang sudah dijalankan oleh Anda atau tim Anda.",
-  "Rakazo needs Docker Desktop to run on this computer.":
-    "Rakazo memerlukan Docker Desktop untuk berjalan di komputer ini.",
-  "Rakazo needs Docker to run on this computer.":
-    "Rakazo memerlukan Docker untuk berjalan di komputer ini.",
-  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
-    "Docker Desktop adalah aplikasi gratis yang menjalankan Rakazo di latar belakang. Pasang lalu buka sekali.",
+  "ARCH3R AI needs Docker Desktop to run on this computer.":
+    "ARCH3R AI memerlukan Docker Desktop untuk berjalan di komputer ini.",
+  "ARCH3R AI needs Docker to run on this computer.":
+    "ARCH3R AI memerlukan Docker untuk berjalan di komputer ini.",
+  "Docker Desktop is a free app that runs ARCH3R AI in the background. Install it and open it once.":
+    "Docker Desktop adalah aplikasi gratis yang menjalankan ARCH3R AI di latar belakang. Pasang lalu buka sekali.",
   "Install Docker Engine and start it.": "Pasang Docker Engine lalu jalankan.",
   "Download Docker Desktop": "Unduh Docker Desktop",
   "Install Docker": "Pasang Docker",
@@ -275,19 +275,19 @@ export const ID_MESSAGES: Record<string, string> = {
   "Starting {app}…": "Memulai {app}…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker sudah terpasang tetapi tidak berjalan. Jalankan layanan Docker untuk melanjutkan.",
-  "Rakazo stopped unexpectedly.": "Rakazo berhenti secara tidak terduga.",
+  "ARCH3R AI stopped unexpectedly.": "ARCH3R AI berhenti secara tidak terduga.",
   Reload: "Muat ulang",
   "Mac app control": "Kontrol aplikasi Mac",
   "Set up Mac app control": "Siapkan kontrol aplikasi Mac",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
-    "Perintah sudah berfungsi. Untuk menggunakan aplikasi, izinkan Aksesibilitas dan Perekaman Layar untuk Rakazo di Pengaturan Sistem, lalu mulai ulang Rakazo.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ARCH3R AI in System Settings, then restart ARCH3R AI.":
+    "Perintah sudah berfungsi. Untuk menggunakan aplikasi, izinkan Aksesibilitas dan Perekaman Layar untuk ARCH3R AI di Pengaturan Sistem, lalu mulai ulang ARCH3R AI.",
   "Open System Settings": "Buka Pengaturan Sistem",
-  "Restart Rakazo": "Mulai Ulang Rakazo",
+  "Restart ARCH3R AI": "Mulai Ulang ARCH3R AI",
   "Not Now": "Nanti Saja",
-  "Restart Rakazo to finish setup": "Mulai ulang Rakazo untuk menyelesaikan penyiapan",
+  "Restart ARCH3R AI to finish setup": "Mulai ulang ARCH3R AI untuk menyelesaikan penyiapan",
   // Page apps
   "Keep on Top": "Tetap di Atas",
-  "Open in Rakazo": "Buka di Rakazo",
+  "Open in ARCH3R AI": "Buka di ARCH3R AI",
   "Uninstall…": "Copot Pemasangan…",
   "Uninstall {name}?": "Copot pemasangan {name}?",
   Uninstall: "Copot Pemasangan",
@@ -330,9 +330,9 @@ export const ID_MESSAGES: Record<string, string> = {
   "Click something to ask about it, or drag to select an area.":
     "Klik sesuatu untuk menanyakannya, atau seret untuk memilih area.",
   "Drag the app into the list and turn it on.": "Seret app ke daftar lalu aktifkan.",
-  "Return to Rakazo": "Kembali ke Rakazo",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "Tunjuk dan Tanya berfungsi di aplikasi lain. Geser jendela Rakazo ke samping.",
+  "Return to ARCH3R AI": "Kembali ke ARCH3R AI",
+  "Point and Ask works in other apps. Move ARCH3R AI out of the way.":
+    "Tunjuk dan Tanya berfungsi di aplikasi lain. Geser jendela ARCH3R AI ke samping.",
   "Can't tell which window is on top here.":
     "Tidak dapat mengetahui jendela mana yang paling atas di sini.",
   "Password fields can't be picked.": "Kolom kata sandi tidak dapat dipilih.",
@@ -346,12 +346,12 @@ export const ID_MESSAGES: Record<string, string> = {
     "Ini tampak seperti kata sandi atau kunci, jadi tidak dapat dipilih.",
   "This window is private, so it can't be picked.":
     "Jendela ini pribadi, jadi tidak dapat dipilih.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Untuk memilih area, izinkan Rakazo di Pengaturan Sistem > Privasi & Keamanan > Perekaman Layar.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Untuk memilih, izinkan Rakazo di Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas.",
+  "To pick a region, allow ARCH3R AI in System Settings > Privacy & Security > Screen Recording.":
+    "Untuk memilih area, izinkan ARCH3R AI di Pengaturan Sistem > Privasi & Keamanan > Perekaman Layar.",
+  "To pick, allow ARCH3R AI in System Settings > Privacy & Security > Accessibility.":
+    "Untuk memilih, izinkan ARCH3R AI di Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas.",
   "Turn on accessibility support to pick.": "Aktifkan dukungan aksesibilitas untuk memilih.",
-  "Can’t reach Rakazo Cloud": "Tidak dapat menjangkau Rakazo Cloud",
+  "Can’t reach ARCH3R AI Cloud": "Tidak dapat menjangkau ARCH3R AI Cloud",
   "Can’t reach {host}": "Tidak dapat menjangkau {host}",
   "Reconnecting…": "Menyambungkan kembali…",
   "Switch server": "Ganti server",

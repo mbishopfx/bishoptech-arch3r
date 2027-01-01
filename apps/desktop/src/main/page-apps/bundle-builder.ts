@@ -17,11 +17,12 @@ const LSREGISTER =
 /** Electron finds each helper as `<app name> Helper<suffix>.app`. */
 const HELPER_SUFFIXES = ["", " (GPU)", " (Plugin)", " (Renderer)"];
 
-/** What only Rakazo itself runs: its web app, local stack, speech helper, updater and icon. */
+/** What only ARCH3R AI itself runs: its web app, local stack, speech helper, updater and icon. */
 const UNUSED = [
   "Resources/web",
   "Resources/stack",
   "Resources/server-bundle.json",
+  "Resources/server-bundle.tar.xz",
   "Resources/speech",
   "Resources/app-update.yml",
   "Resources/Assets.car",
@@ -32,12 +33,12 @@ export const ICON_FILE = "icon.icns";
 
 type Plist = Record<string, unknown>;
 
-/** The running Rakazo's own bundle, the one every page app is cloned from. */
+/** The running ARCH3R AI's own bundle, the one every page app is cloned from. */
 export function runningBundle(execPath = process.execPath): string {
   return path.resolve(execPath, "../../..");
 }
 
-/** The app's Info.plist: its own name, identity and icon, and none of Rakazo's link handling. */
+/** The app's Info.plist: its own name, identity and icon, and none of ARCH3R AI's link handling. */
 export function pageAppInfo(info: Plist, name: string, bundleId: string): Plist {
   const {
     CFBundleIconName: _icon,
@@ -119,9 +120,9 @@ async function sign(bundle: string) {
 }
 
 /**
- * A page app made from the running Rakazo at `target`: its own name, identity and icon, its
- * config beside Rakazo's code, and an ad-hoc signature, since the copy no longer matches
- * Rakazo's. Frameworks keep their signatures.
+ * A page app made from the running ARCH3R AI at `target`: its own name, identity and icon, its
+ * config beside ARCH3R AI's code, and an ad-hoc signature, since the copy no longer matches
+ * ARCH3R AI's. Frameworks keep their signatures.
  */
 export async function buildPageAppBundle(input: {
   source: string;
@@ -168,7 +169,7 @@ export async function buildPageAppBundle(input: {
   await sign(target);
 }
 
-/** The icon and config an installed app was made with, to make it again from a newer Rakazo. */
+/** The icon and config an installed app was made with, to make it again from a newer ARCH3R AI. */
 export async function readBuiltApp(bundle: string) {
   const resources = path.join(bundle, "Contents", "Resources");
   const [icon, config] = await Promise.all([

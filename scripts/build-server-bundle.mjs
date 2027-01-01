@@ -4,7 +4,8 @@
 // Usage: build-server-bundle.mjs <out-dir> [download-base-url]
 // Needs `pnpm db:generate` and `pnpm --filter @rakazo/web build` first. Writes
 // rakazo-server-<platform>-<arch>-<version>.tar.xz and server-bundle.json { url, sha256, size,
-// version } to <out-dir>; the url is the base joined with the archive's name.
+// version } to <out-dir>; the url is the base joined with the archive's name. Without a base,
+// also writes server-bundle.tar.xz and a descriptor naming that packaged resource.
 //
 // The archive holds one folder, rakazo-server/, laid out like the repository so the paths
 // build-server.mjs writes into node_modules/.pnpm resolve unchanged: built entrypoints, the web
@@ -198,10 +199,12 @@ const sha256 = createHash("sha256").update(fs.readFileSync(archive)).digest("hex
 const size = fs.statSync(archive).size;
 const descriptor = {
   url: downloadBase ? `${downloadBase.replace(/\/$/, "")}/${path.basename(archive)}` : null,
+  ...(!downloadBase ? { file: "server-bundle.tar.xz" } : {}),
   sha256,
   size,
   version,
 };
+if (!downloadBase) fs.copyFileSync(archive, path.join(outDir, descriptor.file));
 fs.writeFileSync(
   path.join(outDir, "server-bundle.json"),
   `${JSON.stringify(descriptor, null, 2)}\n`,

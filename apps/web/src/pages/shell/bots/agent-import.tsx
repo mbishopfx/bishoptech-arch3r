@@ -33,7 +33,7 @@ import { hasRemainingImports } from "./remaining-imports";
 import { useAgentImportSource } from "./use-agent-import-source";
 
 /**
- * What the import comes from: a named assistant, a bot's Export from another Rakazo server or
+ * What the import comes from: a named assistant, a bot's Export from another ARCH3R AI server or
  * account, or any other assistant that can answer a prompt.
  */
 type Origin = AgentImportAssistant["id"] | "rakazo" | "another";
@@ -284,7 +284,7 @@ export function AgentImportForm({
   const [reply, setReply] = useState("");
   const [grokReply, setGrokReply] = useState("");
   const [creating, setCreatingState] = useState(false);
-  // The Rakazo export row a review was opened from.
+  // The ARCH3R AI export row a review was opened from.
   const [reviewed, setReviewed] = useState<string | null>(null);
   function setCreating(next: boolean) {
     if (next) setError(null);
@@ -352,6 +352,13 @@ export function AgentImportForm({
     if (plan) return <AgentImportPlanReview ids={ids} plan={plan} source={source} />;
     if (!origin)
       return (
+        <div className="space-y-4">
+          <p className="text-body text-muted-foreground">
+            <Trans>
+              Bring a bot you already use. Pick where it lives, follow the short steps, then review
+              what will be copied before anything is created. Your original account is not changed.
+            </Trans>
+          </p>
         <div data-testid="agent-import-choose" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {AGENT_IMPORT_ASSISTANTS.map((item, index) => (
             <OriginCard
@@ -362,7 +369,7 @@ export function AgentImportForm({
             />
           ))}
           <OriginCard
-            name={t`Rakazo`}
+            name={t`ARCH3R AI`}
             color={ORIGIN_COLORS[AGENT_IMPORT_ASSISTANTS.length]!}
             onClick={() => setOrigin("rakazo")}
           />
@@ -372,6 +379,7 @@ export function AgentImportForm({
             icon={<MessagesSquare size={16} strokeWidth={1.8} />}
             onClick={() => setOrigin("another")}
           />
+        </div>
         </div>
       );
     if (assistant?.home) {
@@ -537,7 +545,7 @@ export function AgentImportForm({
           {origin === "another" ? (
             <Trans>Another assistant</Trans>
           ) : origin === "rakazo" ? (
-            <Trans>Rakazo</Trans>
+            <Trans>ARCH3R AI</Trans>
           ) : (
             (assistantName ?? <Trans>Import an agent</Trans>)
           )}

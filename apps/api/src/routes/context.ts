@@ -765,6 +765,21 @@ export function createRouterContext(deps: RouterDeps) {
     return next();
   });
 
+  const crmEnabled = authed.use(async ({ context, next }) => {
+    const labs = await readUserLabs(context.actor, context.userLabs);
+    if (!hasLab(labs, "crm")) {
+      throw new ClientError("FORBIDDEN", "CRM is not enabled for this account");
+    }
+    const arch3r = await deps.prisma.userModelCredential.findFirst({
+      where: { userId: context.actor.userId, provider: "arch3r" },
+      select: { id: true },
+    });
+    if (!arch3r) {
+      throw new ClientError("FORBIDDEN", "CRM is only available with an ARCH3R account");
+    }
+    return next();
+  });
+
   const mailEnabled = authed.use(async ({ context, next }) => {
     if (deps.env?.deploymentLabs?.includes("mail")) return next();
     if (!hasLab(await readUserLabs(context.actor, context.userLabs), "mail")) {
@@ -807,6 +822,7 @@ export function createRouterContext(deps: RouterDeps) {
     boardEnabled,
     calendarEnabled,
     collectionsEnabled,
+    crmEnabled,
     mailEnabled,
     ticketDeps,
   };

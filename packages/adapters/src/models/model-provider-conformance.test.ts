@@ -36,6 +36,7 @@ const rejections = {
   openrouter: () => new Response("{}", { status: 401 }),
   deepseek: () => new Response("{}", { status: 403 }),
   digitalocean: () => new Response("{}", { status: 401 }),
+  arch3r: () => new Response("{}", { status: 401 }),
   google: () =>
     new Response(JSON.stringify({ error: { details: [{ reason: "API_KEY_INVALID" }] } }), {
       status: 400,

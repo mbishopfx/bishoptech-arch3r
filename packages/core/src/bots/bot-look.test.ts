@@ -83,6 +83,15 @@ describe("newBotLook", () => {
     expect(newBotLookInput("organic", shaped)).toEqual({ color: shaped.color });
     expect(newBotLookInput("rakazo", shaped)).toEqual({ color: look.color, id: look.id });
   });
+
+  it("preserves valid selected images for non-organic sets", () => {
+    const look = {
+      id: "reserved",
+      color: "data:image/png;base64,iVBORw0KGgo=",
+      identity: "preview",
+    };
+    expect(newBotLookInput("rakazo", look)).toEqual({ color: look.color, id: look.id });
+  });
 });
 
 describe("botLookState", () => {
