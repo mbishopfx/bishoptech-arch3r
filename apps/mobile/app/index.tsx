@@ -51,6 +51,7 @@ import {
   currentReadySessionGeneration,
   currentSessionAccountGeneration,
   currentSessionGeneration,
+  sessionSaveInProgress,
   settledSessionToken,
   subscribeSessionGeneration,
 } from "../lib/api/session";
@@ -212,6 +213,10 @@ function Home({
   } = useInbox(spaceActionRef, paneVisible);
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [hasSession, setHasSession] = useState(false);
+  const sessionGeneration = useSyncExternalStore(
+    subscribeSessionGeneration,
+    currentSessionGeneration,
+  );
   const [returningUser, setReturningUser] = useState(false);
   const [organizeTarget, setOrganizeTarget] = useState<OrganizeTarget | null>(null);
   const organizeRequestId = useRef(0);
@@ -250,14 +255,19 @@ function Home({
   }, []);
 
   useEffect(() => {
+    let active = true;
     void Promise.all([settledSessionToken(), hasSignedInBefore()]).then(([token, before]) => {
+      if (!active) return;
       // Sessions saved before this mark existed are recorded on their first open.
       if (token) void rememberSignedIn();
       setHasSession(Boolean(token));
       setReturningUser(before);
       setSessionLoaded(true);
     });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [sessionGeneration]);
 
   useEffect(() => {
     if (!hasSession || onShareSelect) return;
@@ -762,7 +772,7 @@ function Home({
     enabled: Boolean(ready && hasSession && !onShareSelect && !creatingFirstBot),
   });
 
-  if (!ready) {
+  if (!ready || sessionSaveInProgress()) {
     return (
       <View style={[styles.screen, styles.centered]}>
         <ActivityIndicator color={native.secondaryLabel} />
