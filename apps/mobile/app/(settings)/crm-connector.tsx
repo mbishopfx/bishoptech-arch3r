@@ -11,6 +11,7 @@ import { useSave } from "../../lib/query/query";
 
 const TOKEN_KEY = "arch3r.crmConnectorToken";
 const CONNECTOR_URL = "https://www.arch3rai.com/api/mcp/crm";
+const MEMORY_URL = "https://bot.arch3rai.com/api/mcp/memory";
 
 export default function CrmConnectorSettings() {
   const { t } = useLingui();
@@ -46,7 +47,19 @@ export default function CrmConnectorSettings() {
           {CONNECTOR_URL}
         </Text>
       </SettingsGroup>
-      <NativeActionButton label={t`Copy URL`} onPress={() => void copy(CONNECTOR_URL)} />
+      <SettingsGroup label={t`Shared memory URL`}>
+        <Text selectable style={{ color: tokens.foreground, padding: 16 }}>
+          {MEMORY_URL}
+        </Text>
+      </SettingsGroup>
+      <SettingsGroup
+        label={t`Memory install prompt`}
+        footer={t`Tell every connected agent to send this author on writes.`}
+      >
+        <Text selectable style={{ color: tokens.foreground, padding: 16 }}>
+          {t`On every write_memory and cache_put, set author to your agent name. A write without author is rejected.`}
+        </Text>
+      </SettingsGroup>
       {ready && token ? (
         <SettingsGroup label={t`Bearer token`} footer={t`Paste this into Grokbot or any custom MCP connection.`}>
           <Text selectable style={{ color: tokens.foreground, padding: 16 }}>

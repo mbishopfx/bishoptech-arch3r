@@ -149,10 +149,7 @@ export default function PairScreen() {
             <>
               <View style={{ gap: 8 }}>
                 <Text style={{ color: tokens.mutedForeground, fontSize: 14, lineHeight: 20 }}>
-                  {t`Pairing is for ARCH3R running on your computer. For a separate server, enter its address on the Server screen.`}
-                </Text>
-                <Text style={{ color: tokens.mutedForeground, fontSize: 14, lineHeight: 20 }}>
-                  {t`On your computer, open Settings → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below.`}
+                  {t`This adds the computer beside the cloud account. Sign in on this phone first. On the computer, open Settings, then Computers and phones, turn on Phone access, and choose Pair phone. Paste the arch3r:// link as it is. Same Wi-Fi uses Same network. Away from that office, install Tailscale on both, sign in to the same account, and run tailscale serve on the computer before you paste the link.`}
                 </Text>
               </View>
               <TextInput

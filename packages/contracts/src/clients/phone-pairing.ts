@@ -123,7 +123,7 @@ export function parsePhonePairingUrl(input: string): ParsedPhonePairingUrl {
   } catch {
     return { ok: false, reason: "invalid-url" };
   }
-  if (parsed.protocol !== "rakazo:" || parsed.hostname.toLowerCase() !== "pair") {
+  if (parsed.protocol.toLowerCase() !== "arch3r:" || parsed.hostname.toLowerCase() !== "pair") {
     return { ok: false, reason: "invalid-url" };
   }
   return parsePhonePairingParams(
