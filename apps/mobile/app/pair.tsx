@@ -125,7 +125,7 @@ export default function PairScreen() {
     <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: tokens.background }}>
       <Stack.Screen
         options={{
-          title: t`Pair with computer`,
+          title: t`Connect a local computer`,
           ...cancelHeaderOptions(t`Cancel`, close),
         }}
       />
@@ -149,7 +149,7 @@ export default function PairScreen() {
             <>
               <View style={{ gap: 8 }}>
                 <Text style={{ color: tokens.mutedForeground, fontSize: 14, lineHeight: 20 }}>
-                  {t`This adds the computer beside the cloud account. Sign in on this phone first. On the computer, open Settings, then Computers and phones, turn on Phone access, and choose Pair phone. Paste the arch3r:// link as it is. Same Wi-Fi uses Same network. Away from that office, install Tailscale on both, sign in to the same account, and run tailscale serve on the computer before you paste the link.`}
+                  {t`Sign in with your ARCH3R account. The cloud is bot.arch3rai.com. To add this office computer, use Connect a local computer and open its QR code with the iPhone camera, or paste the arch3r:// link unchanged.`}
                 </Text>
               </View>
               <TextInput

@@ -303,12 +303,12 @@ it("hides social buttons when the server configures none", async () => {
 
 it("hides SSO and computer pairing during password recovery", async () => {
   await render();
-  expect(button("Pair with computer")).toBeDefined();
+  expect(button("Connect a local computer")).toBeDefined();
   const forgot = [...host.querySelectorAll("button")].find(
     (button) => button.textContent === "Forgot password?",
   )!;
   act(() => forgot.click());
-  expect(button("Pair with computer")).toBeUndefined();
+  expect(button("Connect a local computer")).toBeUndefined();
   expect(ssoButtons()).toHaveLength(0);
   expect(host.querySelector('input[type="password"]')).toBeNull();
   expect(host.querySelector('button[data-prominence="primary"]')?.textContent).toBe(
@@ -322,12 +322,12 @@ it("drops the code step when the server changes", async () => {
   await render();
   await type(input("Email")!, "ada@example.test");
   await press("Continue");
-  expect(button("Pair with computer")).toBeUndefined();
+  expect(button("Connect a local computer")).toBeUndefined();
   expect(input("Code")).not.toBeNull();
 
   server.base = "https://other.invalid";
   await act(async () => server.refocus());
-  expect(button("Pair with computer")).toBeUndefined();
+  expect(button("Connect a local computer")).toBeUndefined();
   expect(input("Code")).toBeNull();
   expect(button("Continue")).toBeDefined();
 });

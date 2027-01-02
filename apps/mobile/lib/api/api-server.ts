@@ -99,6 +99,15 @@ export async function checkAccountSession(signal: AbortSignal): Promise<void> {
     await rejectAccountSession(context);
 }
 
+function retiredRakazoHost(url: string) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "rakazo.com" || host.endsWith(".rakazo.com");
+  } catch {
+    return false;
+  }
+}
+
 export async function loadApiBase() {
   let apiBase = defaultApiBase();
   const [storedEndpoint, storedSpace] = await Promise.all([
@@ -107,7 +116,7 @@ export async function loadApiBase() {
   ]);
   if (storedEndpoint.ok && storedEndpoint.value) {
     const parsed = normalizeApiBase(storedEndpoint.value);
-    if (parsed.ok) {
+    if (parsed.ok && !retiredRakazoHost(parsed.url)) {
       apiBase = parsed.url;
     }
   }
@@ -785,6 +794,9 @@ export async function saveApiBase(
 ): Promise<EndpointResult> {
   const parsed = normalizeApiBase(input);
   if (!parsed.ok) return parsed;
+  if (retiredRakazoHost(parsed.url)) {
+    return { ok: false, error: t`That server is not an ARCH3R cloud. Use bot.arch3rai.com.` };
+  }
   if (parsed.url === defaultApiBase() && Object.keys(headers).length === 0) {
     return resetApiBase(account);
   }

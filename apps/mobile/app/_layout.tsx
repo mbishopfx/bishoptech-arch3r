@@ -645,7 +645,7 @@ function LayoutContent() {
                       <Stack.Screen
                         name="pair"
                         options={{
-                          title: t`Pair with computer`,
+                          title: t`Connect a local computer`,
                           presentation: Platform.OS === "ios" ? "formSheet" : "card",
                           sheetAllowedDetents: [0.6, 1],
                           sheetGrabberVisible: true,

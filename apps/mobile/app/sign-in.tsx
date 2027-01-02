@@ -39,7 +39,7 @@ import { NativeActionButton } from "../components/native/native-action-button";
 import { SocialSignInButtons } from "../components/settings/social-sign-in-buttons";
 import { currentApiBase } from "../lib/api/api";
 import { switchAccount } from "../lib/api/api-server";
-import { displayApiHost, usesCustomApiBase } from "../lib/api/endpoint";
+import { usesCustomApiBase } from "../lib/api/endpoint";
 import { serverHeaders } from "../lib/api/server-headers";
 import { parkedAccounts, subscribeParkedAccounts } from "../lib/api/server-sessions";
 import { settledSessionToken } from "../lib/api/session";
@@ -799,17 +799,14 @@ export default function SignIn() {
                 style={{ alignItems: "center", paddingHorizontal: 24, paddingVertical: 12 }}
               >
                 <Text style={{ color: tokens.foreground, fontSize: 15, fontWeight: "600" }}>
-                  {t`Pair with computer`}
+                  {t`Connect a local computer`}
                 </Text>
               </Pressable>
             ) : null}
+            {custom ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={
-                custom
-                  ? t`Custom server ${ph({ host: displayApiHost(apiBase) })}`
-                  : t`Use a custom server`
-              }
+              accessibilityLabel={t`ARCH3R cloud ${ph({ host: "bot.arch3rai.com" })}`}
               hitSlop={{ bottom: 12 }}
               onPress={() => router.push("/server")}
               style={{
@@ -819,21 +816,16 @@ export default function SignIn() {
                 paddingTop: 8,
               }}
             >
-              {custom ? (
                 <>
                   <Text style={{ color: tokens.mutedForeground, fontSize: 12 }}>
-                    {t`Custom server`}
+                    {t`ARCH3R cloud`}
                   </Text>
                   <Text style={{ color: tokens.mutedForeground, fontSize: 13, marginTop: 2 }}>
-                    {displayApiHost(apiBase)}
+                    bot.arch3rai.com
                   </Text>
                 </>
-              ) : (
-                <Text style={{ color: tokens.mutedForeground, fontSize: 13 }}>
-                  {t`Use a custom server`}
-                </Text>
-              )}
             </Pressable>
+            ) : null}
           </View>
         </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
