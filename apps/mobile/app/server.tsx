@@ -228,8 +228,8 @@ export default function ServerScreen() {
               />
               <SettingsRow
                 accessibilityRole="button"
-                title={t`Add local computer`}
-                detail={t`This Mac, beside the cloud account`}
+                title={t`Pair PC`}
+                detail={t`Paste the arch3r:// link`}
                 disabled={pending}
                 dimmed={pending}
                 chevron="right"

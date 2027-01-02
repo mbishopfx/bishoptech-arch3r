@@ -125,7 +125,7 @@ export default function PairScreen() {
     <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: tokens.background }}>
       <Stack.Screen
         options={{
-          title: t`Connect a local computer`,
+          title: t`Pair PC`,
           ...cancelHeaderOptions(t`Cancel`, close),
         }}
       />

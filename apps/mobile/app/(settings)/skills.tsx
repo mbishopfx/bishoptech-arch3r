@@ -138,7 +138,7 @@ export default function SkillsScreen() {
         </View>
       ) : null}
       <View testID="your-skills" style={styles.list}>
-        <Text style={styles.section}>{t`Your skills`}</Text>
+        <Text style={styles.section}>{t`Your arrows`}</Text>
         {skills.data ? null : skills.isFetching ? (
           <LoadingIndicator accessibilityLabel={t`Loading…`} />
         ) : skills.error ? (
@@ -215,7 +215,7 @@ export default function SkillsScreen() {
           <View style={styles.skillMark}>
             <NativeSymbol ios="plus" android="add" size={17} color={native.label} />
           </View>
-          <Text style={[styles.title, styles.grow]}>{t`New skill`}</Text>
+          <Text style={[styles.title, styles.grow]}>{t`New arrow`}</Text>
           <Chevron />
         </Pressable>
       </View>
@@ -236,7 +236,7 @@ export default function SkillsScreen() {
           setQuery(next);
           setDirectoryTerm("");
         }}
-        placeholder={t`Search skills`}
+        placeholder={t`Search arrows`}
         style={styles.search}
       />
       {state === "partial" ? (

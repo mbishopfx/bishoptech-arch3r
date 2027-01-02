@@ -381,6 +381,11 @@ export default function Account() {
 
   const shortcuts: SettingsLink[] = [
     {
+      title: t`Pair PC`,
+      href: "/pair",
+      icon: { ios: "laptopcomputer", android: "laptop-outline" },
+    },
+    {
       title: t`Integrations`,
       href: "/integrations",
       icon: { ios: "puzzlepiece.extension", android: "extension-puzzle-outline" },
