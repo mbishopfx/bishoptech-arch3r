@@ -226,7 +226,7 @@ export default function SkillsScreen() {
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <BotTemplateIcon size={LOGO_SIZE} />
-        <Text style={[styles.title, styles.grow]}>{t`Bot templates`}</Text>
+        <Text style={[styles.title, styles.grow]}>{t`Fletchery`}</Text>
         <Chevron />
       </Pressable>
       <Text style={styles.section}>{t`Browse`}</Text>

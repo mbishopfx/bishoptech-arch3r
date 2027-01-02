@@ -462,6 +462,9 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
+        <Text style={styles.note}>
+          {t`Logins are not synced. Enter the same login on this phone and on the computer.`}
+        </Text>
         {items && error ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {error}

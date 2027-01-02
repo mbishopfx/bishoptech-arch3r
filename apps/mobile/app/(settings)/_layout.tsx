@@ -203,8 +203,8 @@ export default function SettingsLayout() {
       />
       <Stack.Screen name="team-conversation" />
       <Stack.Screen name="integrations" options={glassHeaderOptions(t`Integrations`)} />
-      <Stack.Screen name="skills" options={glassHeaderOptions(t`Skills`)} />
-      <Stack.Screen name="bot-templates" options={glassHeaderOptions(t`Bot templates`)} />
+      <Stack.Screen name="skills" options={glassHeaderOptions(t`Arrows`)} />
+      <Stack.Screen name="bot-templates" options={glassHeaderOptions(t`Fletchery`)} />
       <Stack.Screen
         name="bot-templates/share"
         options={{

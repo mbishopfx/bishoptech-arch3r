@@ -528,7 +528,7 @@ export default function AgentImportScreen() {
           ) : null}
 
           {plan.skills.length > 0 ? (
-            <SettingsGroup label={t`Skills`}>
+            <SettingsGroup label={t`Arrows`}>
               {plan.skills.map((entry) =>
                 renderToggleRow(
                   entry.id,

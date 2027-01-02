@@ -521,7 +521,7 @@ function PluginScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
-                {t`Skills`} <Text style={styles.count}>{skills.length}</Text>
+                {t`Arrows`} <Text style={styles.count}>{skills.length}</Text>
               </Text>
               {skillPack || readOnly ? null : (
                 <NativeActionButton

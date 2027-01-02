@@ -386,17 +386,17 @@ export default function Account() {
       icon: { ios: "puzzlepiece.extension", android: "extension-puzzle-outline" },
     },
     {
-      title: t`Skills`,
+      title: t`Arrows`,
       href: "/skills",
       icon: { ios: "scroll", android: "document-text-outline" },
     },
     {
-      title: t`Bot templates`,
+      title: t`Fletchery`,
       href: "/bot-templates",
       icon: BOT_TEMPLATES_SYMBOL,
     },
     {
-      title: t`Artifacts`,
+      title: t`Quiver`,
       href: "/artifacts",
       icon: { ios: "folder", android: "folder-outline" },
     },
@@ -665,7 +665,9 @@ export default function Account() {
                   router.push("/feedback");
                   return;
                 }
-                void openExternalUrl("https://www.arch3rai.com");
+                void openExternalUrl(
+                  "mailto:bishop@arch3raimarketingandmedia.com?cc=admin@arch3rai.com",
+                );
               }}
             />
           ) : null}

@@ -13,6 +13,31 @@ import { useScreenQuery } from "../lib/query/screen-query";
 const ARCH3R_AUTH = "https://fqlevtibcjkflvcczcce.supabase.co/auth/v1/token?grant_type=password";
 const ARCH3R_KEY = "sb_publishable_zp-XFxoRL6RjdGwVhv8stw_PNhFiqnC";
 
+type BoardSection =
+  | "now"
+  | "leads"
+  | "workflow"
+  | "channels"
+  | "icps"
+  | "enrichment"
+  | "money"
+  | "health"
+  | "calls"
+  | "notes";
+
+const BOARD: Array<[BoardSection, string]> = [
+  ["now", "Now"],
+  ["leads", "Leads"],
+  ["workflow", "Workflow"],
+  ["channels", "Channels"],
+  ["icps", "ICPs"],
+  ["enrichment", "Enrichment"],
+  ["money", "Money"],
+  ["health", "Health"],
+  ["calls", "Calls"],
+  ["notes", "Notes"],
+];
+
 const STAGE_LABEL: Record<CrmStage, string> = {
   new: "New",
   qualified: "Qualified",
@@ -48,12 +73,13 @@ export default function CrmScreen() {
   const [password, setPassword] = useState("");
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<CrmStage | "all">("all");
+  const [section, setSection] = useState<BoardSection>("now");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [draftName, setDraftName] = useState("");
   const [draftCompany, setDraftCompany] = useState("");
   const [draftEmail, setDraftEmail] = useState("");
-  useScreenHeader({ title: t`CRM` });
+  useScreenHeader({ title: t`Mission Control` });
   const status = useScreenQuery(rpcQuery("crm/status"));
   const leads = useScreenQuery(
     rpcQuery("crm/list", {
@@ -171,6 +197,11 @@ export default function CrmScreen() {
           />
         ))}
       </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {BOARD.map(([id, label]) => (
+          <StageChip current={section} key={id} label={label} onPress={() => setSection(id)} value={id} />
+        ))}
+      </ScrollView>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {[
           [t`Replies`, rows.filter((lead) => lead.stage === "replied").length],
@@ -183,7 +214,7 @@ export default function CrmScreen() {
           </View>
         ))}
       </View>
-      {groupPhonePlays(rows).map((group) => (
+      {(section === "now" ? groupPhonePlays(rows) : boardSlice(section, rows)).map((group) => (
         <View key={group.play} style={{ gap: 8 }}>
           <Text style={{ color: tokens.foreground, fontWeight: "600" }}>
             {group.play} · {group.leads.length}
@@ -246,6 +277,33 @@ export default function CrmScreen() {
   );
 }
 
+function boardSlice(section: BoardSection, leads: CrmLead[]) {
+  const active = leads.filter((lead) => lead.stage !== "lost");
+  const stale = active.filter((lead) => {
+    if (lead.stage !== "replied" && lead.stage !== "meeting" && lead.stage !== "outreach") return false;
+    const time = Date.parse(lead.updatedAt);
+    return !Number.isNaN(time) && Date.now() - time > 3 * 86_400_000;
+  });
+  if (section === "workflow") {
+    return CRM_STAGES.map((stage) => ({
+      play: STAGE_LABEL[stage],
+      why: "The stage this lead is in.",
+      leads: leads.filter((lead) => lead.stage === stage),
+    })).filter((group) => group.leads.length > 0);
+  }
+  const one: Record<Exclude<BoardSection, "now" | "workflow">, { play: string; why: string; leads: CrmLead[] }> = {
+    leads: { play: "Leads", why: "Everyone still open.", leads: active },
+    channels: { play: "Channels", why: "A bot reports this channel. Voicemail counts as Call.", leads: [] },
+    icps: { play: "ICPs", why: "Tags on a lead are the niche.", leads: active.filter((lead) => lead.tags.length > 0) },
+    enrichment: { play: "Enrichment", why: "Missing an email or a phone.", leads: active.filter((lead) => !lead.email || !lead.phone) },
+    money: { play: "Sold", why: "Won leads. Yearly targets are not guessed here.", leads: active.filter((lead) => lead.stage === "won") },
+    health: { play: "Health", why: "A check is stale when the lead has had no update in 3 days.", leads: stale },
+    calls: { play: "Calls", why: "New or qualified leads with a phone number.", leads: active.filter((lead) => (lead.stage === "new" || lead.stage === "qualified") && Boolean(lead.phone)) },
+    notes: { play: "Notes", why: "What a person or a bot already wrote.", leads: active.filter((lead) => Boolean(lead.summary)) },
+  };
+  return [one[section as Exclude<BoardSection, "now" | "workflow">]];
+}
+
 function groupPhonePlays(leads: CrmLead[]) {
   const groups = [
     { play: "Answer the reply", why: "They already wrote back.", match: (lead: CrmLead) => lead.stage === "replied" },
@@ -265,10 +323,10 @@ function StageChip({
   onPress,
   value,
 }: {
-  current: CrmStage | "all";
+  current: string;
   label: string;
   onPress: () => void;
-  value: CrmStage | "all";
+  value: string;
 }) {
   const tokens = useMobileTokens();
   const on = current === value;

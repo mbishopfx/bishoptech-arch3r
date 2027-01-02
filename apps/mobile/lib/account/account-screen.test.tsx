@@ -1146,9 +1146,9 @@ it.each([false, true])(
         "Voice",
         "Messaging",
         "Integrations",
-        "Skills",
-        "Bot templates",
-        "Artifacts",
+        "Arrows",
+        "Fletchery",
+        "Quiver",
         "Pages shared with you",
       ];
       expect(titles).toEqual([
@@ -1159,11 +1159,11 @@ it.each([false, true])(
         "CRM connector",
         "Send feedback",
       ]);
-      const artifacts = view.button("Artifacts")!;
+      const artifacts = view.button("Quiver")!;
       expect(artifacts.getAttribute("role")).toBe("button");
       expect(artifacts.dataset.chevron).toBe("right");
 
-      await view.press("Artifacts");
+      await view.press("Quiver");
       expect(events).toEqual([
         "close",
         { pathname: "/artifacts", params: { fromSettings: "/account" } },
@@ -1194,7 +1194,7 @@ it.each([false, true])(
       // The links wait while signing out.
       vi.mocked(signOut).mockReturnValueOnce(new Promise(() => undefined));
       await view.press("Sign out");
-      expect(view.button("Artifacts")!.disabled).toBe(true);
+      expect(view.button("Quiver")!.disabled).toBe(true);
     } finally {
       unregister();
     }
@@ -1250,7 +1250,7 @@ it("hides Messaging when no chat app is connected to the server", async () => {
   account.messaging = { enabled: false };
   const view = await renderAccount();
   const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles).toContain("Skills");
+  expect(titles).toContain("Arrows");
   expect(titles).not.toContain("Messaging");
 });
 
@@ -1322,7 +1322,7 @@ it("shows the spending limit only once its read says so, and leaves it out when 
   const failed = await renderAccount();
   await act(flush);
   expect(rows(failed)).not.toContain("Spending limit");
-  expect(rows(failed)).toContain("Skills");
+  expect(rows(failed)).toContain("Arrows");
   vi.mocked(rpc).mockImplementation(fallback);
 });
 
